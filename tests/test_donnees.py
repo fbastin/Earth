@@ -48,6 +48,30 @@ class Carte(unittest.TestCase):
             for ligne in d[cle][:50]:
                 self.assertEqual(len(ligne) % 2, 0, "%s : une ligne est une suite de paires" % cle)
 
+    def test_ciel(self):
+        d = charger("data/sky.json")
+        cst = {c[0]: c for c in d["cst"]}
+        self.assertEqual(len(cst), 88, "les 88 constellations")
+        self.assertEqual(sorted(c[6] for c in d["cst"]), list(range(1, 89)), "un rang de superficie chacune")
+        self.assertAlmostEqual(sum(c[7] for c in d["cst"]), 41253, delta=45, msg="ensemble, elles couvrent tout le ciel")
+        self.assertEqual((cst["Hya"][6], cst["Cru"][6]), (1, 88), "l'Hydre est la plus grande, la Croix du Sud la plus petite")
+        for c in d["cst"]:
+            self.assertTrue(0 <= c[4] < 360 and -90 <= c[5] <= 90 and 1 <= c[8] <= 12, c[0])
+            self.assertRegex(c[3], r"^[a-z-]+$", "le slug sert d'adresse")
+        self.assertEqual(len(d["p1875"]), 9)
+        self.assertGreater(len(d["roman"]), 300)
+        self.assertEqual({r[3] for r in d["roman"]}, set(cst), "chaque constellation est dans la table de Roman")
+        self.assertLessEqual({l[0] for l in d["lines"]}, set(cst))
+        for b in d["bounds"]:
+            self.assertIn(b[0], cst); self.assertIn(b[1], cst)
+            self.assertEqual(len(b[2]) % 2, 0)
+        s = d["stars"]
+        self.assertEqual(len(s) % 4, 0)
+        self.assertGreater(len(s) // 4, 2000)
+        self.assertLessEqual(max(s[2::4]), 550, "étoiles jusqu'à la magnitude 5,5")
+        self.assertIn("Sirius", [n[4] for n in d["names"]])
+        self.assertIn("Bételgeuse", [n[3] for n in d["names"]])
+
     def test_lieux(self):
         d = charger("data/places.json")
         codes = {r[0] for r in charger("data/pays.json")}

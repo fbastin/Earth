@@ -4,7 +4,7 @@ An interactive teaching site about the Earth, in French and English, meant as cl
 
 Five views:
 
-- **3D Globe**: a globe to explore in the manner of Google Earth. Satellite imagery down to 1 km per pixel, 3D relief, borders, place names, search across 484,000 places, distance measurement, day and night at any date and time, twelve places with a short commentary.
+- **3D Globe**: a globe to explore in the manner of Google Earth. Satellite imagery down to 1 km per pixel, 3D relief, borders, place names, search across 484,000 places, distance measurement, day and night at any date and time, twelve places with a short commentary. A star button turns it into a celestial globe: the 88 constellations with their figures and official boundaries, stars to magnitude 5.5, the celestial equator, the ecliptic and the Sun on the chosen date. The figures face the way they do in the sky, or, as an option, the way old celestial globes showed them, mirror-reversed. A click on a constellation gives its name, area and the month when it is highest in the evening. The address `#globe-fr-ciel` (or `#globe-en-sky`) opens the celestial globe directly, and `#globe-fr-ciel-ori` also centres it on a constellation, given by its IAU abbreviation.
 - **Day and night**: a five-step lesson that drives the globe to explain why there is day, then night. Rotation axis with an adjustable tilt (0 to 90°), a city to follow with its day length, adjustable date and speed.
 - **Time zones**: a five-step lesson on why the time differs from one country to another. Theoretical 15° zones, real zones coloured on the globe, the time difference between two cities, the International Date Line.
 - **Population**: every country coloured on the globe from 1950 to 2050, by population, population growth or GDP per capita, with the path of each country and an 80% range for the projected years. Four more indicators, observed only, run from 1950 to the latest year available: children per woman, life expectancy, CO₂ emissions per capita and urban population. Four steps explain the growth of the world population, its unevenness, why a projection comes with a range, and GDP per capita.
@@ -34,6 +34,8 @@ python3 tools/deploy.py /var/www/example/earth
 
 Run it again after a `git pull`: only the files that changed are rewritten, and nothing is deleted. Three options, used together, add a link back to the hosting site at the top of the page: `--back-url` (where `{lang}` becomes `fr` or `en`), `--back-fr` and `--back-en` (the link text in each language). If the server already wraps the page itself when serving it, pass `--no-wrap` instead: `index.html` is then installed without the wrapper.
 
+`--sky-url` links the celestial globe to a guide to the constellations: a click on a constellation then offers its page at that address, where `{slug}` becomes the Latin name in lower case with hyphens (`ursa-major`) and `{lang}` becomes `fr` or `en`. A server that wraps the page itself can set `window.TERRE_CIEL` to the same address instead.
+
 To keep the data of an installed site current without touching the repository, point the two update scripts at the folder, for instance from a monthly scheduled task:
 
 ```
@@ -58,8 +60,9 @@ python3 tools/update_indicators.py --out /var/www/example/earth
 | `globe.js` | The globe, the "Day and night" and "Time zones" lessons, the Population view |
 | `tiles/` | Daytime imagery at four levels of detail, night lights |
 | `fonts/` | The two typefaces of the page and their licenses |
-| `data/` | Relief, coastlines and borders, places, time zones, country map, population and GDP, other indicators |
+| `data/` | Relief, coastlines and borders, places, time zones, country map, population and GDP, other indicators, the sky (`sky.json`) |
 | `tools/build_assets.py` | Rebuilds `tiles/` and `data/` from the public sources |
+| `tools/build_sky.py` | Rebuilds `data/sky.json` from the public sources |
 | `tools/update_population.py` | Refreshes `data/population.json` from the pib-mondial repository |
 | `tools/update_indicators.py` | Refreshes `data/indicateurs.json` from Our World in Data |
 | `tools/deploy.py` | Installs or updates the site in a folder served by a web server |
@@ -78,7 +81,7 @@ The tests need Python 3.8 or later and nothing else to install. They take about 
 
 - `tests/test_donnees.py`: the files shipped with the site. Shape of the data, tiles announced by `tiles/levels.json`, files the page refers to, nothing loaded from another site.
 - `tests/test_outils.py`: the scripts in `tools/`, run in temporary folders against fake sources. They touch neither the repository nor the network.
-- `tests/test_page.py`: the page itself in a headless Chrome. Loading, the five views in both languages, search, playback, saved choices, network failures and recovery, narrow and touch screens, loss of the 3D context, a browser without WebGL. Any exception, console error or missing file fails the test that caused it.
+- `tests/test_page.py`: the page itself in a headless Chrome. Loading, the five views in both languages, the celestial globe, search, playback, saved choices, network failures and recovery, narrow and touch screens, loss of the 3D context, a browser without WebGL. Any exception, console error or missing file fails the test that caused it.
 
 The page tests look for Chrome in the `CHROME` environment variable, then in the Playwright cache, then under its usual command names (`chromium`, `google-chrome`…). Without a browser they are skipped and the run says so. They run on Linux and macOS (on Windows, under WSL).
 
@@ -101,6 +104,14 @@ venv/bin/python tools/build_assets.py <cache_dir> .
 ```
 
 The script downloads about 1 GB into the cache directory (650 MB of it for GeoNames) and does not repeat downloads that are already there.
+
+`data/sky.json` has its own script, which needs nothing but Python and downloads about 2 MB:
+
+```
+python3 tools/build_sky.py <cache_dir>
+```
+
+It reads the stars, the constellation figures and their names from d3-celestial, the official boundaries from N. G. Roman's table (1987, CDS catalogue VI/42) and the star names from the IAU catalogue. From Roman's table it computes the boundaries, the areas, the centre of each constellation and the month when it crosses the meridian around 9 p.m.; the table itself is shipped too, so that the page can tell which constellation a clicked point falls in.
 
 ## Population and GDP data
 
@@ -132,12 +143,16 @@ The files in `tiles/` and `data/` are derived from the sources below and remain 
 | `data/pays.png`, `data/pays.json` | Natural Earth (countries at 1:50,000,000) | Public domain |
 | `data/population.json` | Population: United Nations, World Population Prospects 2024. GDP per capita: World Bank (World Development Indicators), IMF (World Economic Outlook, October 2026), OECD (long-term scenario, Economic Outlook 117). Ranges: pib-mondial | UN: CC BY 3.0 IGO. World Bank: CC BY 4.0. OECD: CC BY 4.0 under the OECD terms and conditions (content published since 1 July 2024). IMF: not an open licence; the IMF's terms allow copying, derivative works and redistribution with attribution, and require its permission for commercial reuse |
 | `data/indicateurs.json` | Our World in Data, from: United Nations, World Population Prospects 2024 (children per woman, life expectancy); United Nations, World Urbanization Prospects 2025 (urban population); Global Carbon Project, Global Carbon Budget (CO₂ emissions), divided by Our World in Data's population series | Our World in Data: CC BY 4.0. UN: CC BY 3.0 IGO. Global Carbon Project: CC BY 4.0. The charts' older sources (before 1950) are not used |
+| `data/sky.json` | d3-celestial by Olaf Frohn (stars to magnitude 5.5, constellation figures, French names); constellation boundaries of the International Astronomical Union, from the table of N. G. Roman (1987), CDS catalogue VI/42; star names from the IAU Catalog of Star Names (WGSN) | d3-celestial: BSD 3-Clause, copyright (c) 2015 Olaf Frohn, see `data/d3-celestial-LICENSE.txt`. IAU: CC BY 4.0. CDS catalogue: free use with acknowledgement |
 | `data/tz.png` | Time zone boundaries from timezone-boundary-builder (release 2026f), derived from OpenStreetMap; UTC offsets from the IANA time zone database | Boundaries: © OpenStreetMap contributors, Open Database License (ODbL). IANA database: public domain |
 
 Acknowledgments requested by the sources:
 
 - We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS): https://earthdata.nasa.gov/gibs
 - Made with Natural Earth: https://www.naturalearthdata.com
+- d3-celestial, copyright (c) 2015 Olaf Frohn, BSD 3-Clause License: https://github.com/ofrohn/d3-celestial
+- This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (Roman, N. G. 1987, Identification of a constellation from a position, PASP 99, 695).
+- International Astronomical Union, Working Group on Star Names, IAU Catalog of Star Names: https://www.iau.org/public/themes/naming_stars/
 - Time zone boundaries © OpenStreetMap contributors, available under the Open Database License: https://www.openstreetmap.org/copyright and https://github.com/evansiroky/timezone-boundary-builder
 - GeoNames, licensed under Creative Commons Attribution 4.0: https://www.geonames.org and https://creativecommons.org/licenses/by/4.0/
 - United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. Licensed under CC BY 3.0 IGO: https://population.un.org/wpp/ and https://creativecommons.org/licenses/by/3.0/igo/

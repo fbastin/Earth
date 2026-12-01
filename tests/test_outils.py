@@ -100,8 +100,15 @@ class Deploiement(Temp):
         self.assertIn("/accueil/{lang}/", page)
         self.assertEqual(page.count("</script>"), 2, "le texte du lien ne doit pas pouvoir fermer le script")
 
+    def test_guide_des_constellations(self):
+        sortie, arret = lancer(deploy, self.site, "--sky-url", "/guide/{slug}?lang={lang}</script>")
+        self.assertIsNone(arret, sortie)
+        page = lire(os.path.join(self.site, "index.html"))
+        self.assertIn('window.TERRE_CIEL="/guide/{slug}?lang={lang}<\\/script>"', page)
+
     def test_options_incoherentes(self):
-        for args in (["--back-url", "/x/"], ["--no-wrap", "--back-url", "/x/", "--back-fr", "a", "--back-en", "b"]):
+        for args in (["--back-url", "/x/"], ["--no-wrap", "--back-url", "/x/", "--back-fr", "a", "--back-en", "b"],
+                     ["--no-wrap", "--sky-url", "/x/{slug}"]):
             sortie, arret = lancer(deploy, self.site, *args)
             self.assertEqual(arret, 2, sortie)
         self.assertFalse(os.path.exists(self.site))

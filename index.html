@@ -176,6 +176,8 @@ footer{font-size:.8rem;color:var(--ink-2)}
 .gtools button[aria-pressed="true"]{background:var(--sun-fill);border-color:var(--sun-fill);color:#151a2d}
 .gtools svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .gtools .sep{height:2px}
+#gstage.sky .t-only,#view-globe.sky .t-only{display:none!important}
+#gstage:not(.sky) .c-only,#view-globe:not(.sky) .c-only{display:none!important}
 #gNeedle{transform-origin:12px 12px}
 .gpanel{position:absolute;left:12px;top:60px;width:min(300px,calc(100% - 76px));max-height:calc(100% - 132px);overflow-y:auto;z-index:2;
   background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;
@@ -355,24 +357,34 @@ a.inline{color:inherit;text-underline-offset:3px}
         <button type="button" id="gOut" aria-label="Dézoomer" title="Dézoomer" data-i18n-attr="aria-label:gOutT;title:gOutT"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
         <button type="button" id="gTilt" aria-pressed="false" aria-label="Incliner la vue" title="Incliner la vue" data-i18n-attr="aria-label:gTiltT;title:gTiltT">3D</button>
         <button type="button" id="gHome" aria-label="Revenir à la Terre entière" title="Revenir à la Terre entière" data-i18n-attr="aria-label:gHomeT;title:gHomeT"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></button>
+        <button type="button" id="gSky" aria-pressed="false" aria-label="Globe céleste : les étoiles et les constellations" title="Globe céleste : les étoiles et les constellations" data-i18n-attr="aria-label:gSkyT;title:gSkyT"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.2 6.9 19l1.1-5.6-4.2-3.9 5.7-.7L12 3.6Z"/></svg></button>
         <span class="sep"></span>
-        <button type="button" id="gMeasure" aria-pressed="false" aria-label="Mesurer une distance" title="Mesurer une distance" data-i18n-attr="aria-label:gMeasureT;title:gMeasureT"><svg viewBox="0 0 24 24"><path d="m3 17 14-14 4 4L7 21l-4-4Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
+        <button type="button" class="t-only" id="gMeasure" aria-pressed="false" aria-label="Mesurer une distance" title="Mesurer une distance" data-i18n-attr="aria-label:gMeasureT;title:gMeasureT"><svg viewBox="0 0 24 24"><path d="m3 17 14-14 4 4L7 21l-4-4Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
         <button type="button" id="gFull" aria-label="Plein écran" title="Plein écran" data-i18n-attr="aria-label:gFullT;title:gFullT"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
 
       <div class="gpanel" id="gPanel" hidden>
-        <label class="chk"><input type="checkbox" id="gBorders" data-opt="borders" checked> <span data-i18n="gLBorders">Frontières et côtes</span></label>
-        <label class="chk"><input type="checkbox" id="gNames" data-opt="names" checked> <span data-i18n="gLNames">Noms de lieux</span></label>
-        <label class="chk"><input type="checkbox" id="gAxis" data-opt="axis"> <span data-i18n="gLAxis">Axe de rotation</span></label>
-        <label class="chk"><input type="checkbox" id="gEquator" data-opt="equator"> <span data-i18n="gLEquator">Équateur</span></label>
-        <label class="chk"><input type="checkbox" id="gCircles" data-opt="circles"> <span data-i18n="gLCircles">Tropiques et cercles polaires</span></label>
-        <label class="chk"><input type="checkbox" id="gGrid" data-opt="grid"> <span data-i18n="gLGrid">Méridiens et parallèles</span></label>
-        <label class="chk"><input type="checkbox" id="gTz" data-opt="tz"> <span data-i18n="navTz">Fuseaux horaires</span></label>
-        <div class="row">
+        <div class="row c-only">
+          <span class="head" id="gOrientLab" data-i18n="gOrientL">Orientation</span>
+          <div class="chips gmode" id="gOrient" role="group" aria-labelledby="gOrientLab">
+            <button type="button" data-orient="sky" aria-pressed="true" data-i18n="gOrientSky">Comme dans le ciel</button>
+            <button type="button" data-orient="old" aria-pressed="false" data-i18n="gOrientOld">Globe céleste ancien</button>
+          </div>
+          <p class="small" data-i18n="gOrientTxt">Comme dans le ciel&nbsp;: les figures sont dans le sens où on les voit en levant les yeux. Les globes célestes anciens montraient le ciel vu de l'extérieur, à l'envers.</p>
+        </div>
+        <hr class="c-only">
+        <label class="chk"><input type="checkbox" id="gBorders" data-opt="borders" checked> <span class="t-only" data-i18n="gLBorders">Frontières et côtes</span><span class="c-only" data-i18n="gLSkyBorders">Frontières des constellations</span></label>
+        <label class="chk"><input type="checkbox" id="gNames" data-opt="names" checked> <span class="t-only" data-i18n="gLNames">Noms de lieux</span><span class="c-only" data-i18n="gLSkyNames">Noms des constellations et des étoiles</span></label>
+        <label class="chk"><input type="checkbox" id="gAxis" data-opt="axis"> <span class="t-only" data-i18n="gLAxis">Axe de rotation</span><span class="c-only" data-i18n="gLSkyAxis">Axe des pôles célestes</span></label>
+        <label class="chk"><input type="checkbox" id="gEquator" data-opt="equator"> <span class="t-only" data-i18n="gLEquator">Équateur</span><span class="c-only" data-i18n="gLSkyEquator">Équateur céleste</span></label>
+        <label class="chk"><input type="checkbox" id="gCircles" data-opt="circles"> <span class="t-only" data-i18n="gLCircles">Tropiques et cercles polaires</span><span class="c-only" data-i18n="gLSkyCircles">Écliptique</span></label>
+        <label class="chk"><input type="checkbox" id="gGrid" data-opt="grid"> <span class="t-only" data-i18n="gLGrid">Méridiens et parallèles</span><span class="c-only" data-i18n="gLSkyGrid">Ascension droite et déclinaison</span></label>
+        <label class="chk t-only"><input type="checkbox" id="gTz" data-opt="tz"> <span data-i18n="navTz">Fuseaux horaires</span></label>
+        <div class="row t-only">
           <label class="head" for="gRelief"><span data-i18n="gLRelief">Relief exagéré</span> <span class="val num" id="gReliefOut">× 10</span></label>
           <input type="range" id="gRelief" min="1" max="30" step="1" value="10">
         </div>
-        <div class="row">
+        <div class="row t-only">
           <span class="head" id="gModeLab" data-i18n="gModeL">Niveau de détail</span>
           <div class="chips gmode" id="gMode" role="group" aria-labelledby="gModeLab">
             <button type="button" data-mode="light" aria-pressed="false" data-i18n="gModeLight">Léger</button>
@@ -382,21 +394,21 @@ a.inline{color:inherit;text-underline-offset:3px}
           <p class="small" id="gModeTxt"></p>
         </div>
         <hr>
-        <label class="chk"><input type="checkbox" id="gSun" data-opt="sun"> <span data-i18n="gLSun">Jour et nuit</span></label>
+        <label class="chk"><input type="checkbox" id="gSun" data-opt="sun"> <span class="t-only" data-i18n="gLSun">Jour et nuit</span><span class="c-only" data-i18n="gLSkySun">Soleil à la date choisie</span></label>
         <div class="gsun" id="gSunBox" hidden>
           <div class="row">
             <label class="head" for="gDay"><span data-i18n="gLDate">Date</span> <span class="val num" id="gDayOut"></span></label>
             <input type="range" id="gDay" min="0" max="364" step="1" value="171">
           </div>
-          <div class="row">
+          <div class="row t-only">
             <label class="head" for="gHour"><span data-i18n="gLHour">Heure (UTC)</span> <span class="val num" id="gHourOut"></span></label>
             <input type="range" id="gHour" min="0" max="24" step="0.25" value="12">
           </div>
           <div class="chips">
             <button type="button" id="gNow" data-i18n="gNow">Maintenant</button>
-            <button type="button" id="gSpin" aria-pressed="false">▶ 24 h</button>
+            <button type="button" class="t-only" id="gSpin" aria-pressed="false">▶ 24 h</button>
           </div>
-          <p class="small" id="gSunTxt"></p>
+          <p class="small t-only" id="gSunTxt"></p>
         </div>
       </div>
 
@@ -414,7 +426,7 @@ a.inline{color:inherit;text-underline-offset:3px}
 
     </div>
 
-    <section class="gtour">
+    <section class="gtour t-only">
       <h2 data-i18n="gH2">Lieux à explorer</h2>
       <div class="chips" id="gTours"></div>
     </section>
@@ -423,10 +435,12 @@ a.inline{color:inherit;text-underline-offset:3px}
       <li data-i18n="gHelp1"><b>Se déplacer.</b> Faites glisser le globe. Au clavier&nbsp;: les flèches.</li>
       <li data-i18n="gHelp2"><b>Zoomer.</b> Molette, pincement à deux doigts ou <span class="nw">double-clic</span>.</li>
       <li data-i18n="gHelp3"><b>Incliner et tourner.</b> Clic droit ou Maj + glisser&nbsp;; sur écran tactile, deux doigts qui montent ou qui pivotent.</li>
-      <li data-i18n="gHelp4"><b>Mesurer.</b> Activez la règle puis cliquez deux points ou plus&nbsp;: la distance suit la courbure de la Terre.</li>
+      <li data-i18n="gHelp5"><b>Ciel.</b> Le bouton étoile change le globe en globe céleste&nbsp;; un clic sur une constellation en donne le nom.</li>
+      <li class="t-only" data-i18n="gHelp4"><b>Mesurer.</b> Activez la règle puis cliquez deux points ou plus&nbsp;: la distance suit la courbure de la Terre.</li>
     </ul>
 
-    <footer data-i18n="gFoot">Images&nbsp;: NASA Blue Marble (jour) et Black Marble 2016 (nuit), environ 1&nbsp;km par pixel au plus fin. Relief&nbsp;: NOAA ETOPO2, lissé à 14&nbsp;km&nbsp;; les altitudes affichées sont donc approximatives et les sommets un peu rabotés. Côtes, frontières et grandes villes&nbsp;: Natural Earth. Autres localités, villages et hameaux, provinces et États&nbsp;: GeoNames (CC BY 4.0). Les frontières sont indicatives.</footer>
+    <footer class="t-only" data-i18n="gFoot">Images&nbsp;: NASA Blue Marble (jour) et Black Marble 2016 (nuit), environ 1&nbsp;km par pixel au plus fin. Relief&nbsp;: NOAA ETOPO2, lissé à 14&nbsp;km&nbsp;; les altitudes affichées sont donc approximatives et les sommets un peu rabotés. Côtes, frontières et grandes villes&nbsp;: Natural Earth. Autres localités, villages et hameaux, provinces et États&nbsp;: GeoNames (CC BY 4.0). Les frontières sont indicatives.</footer>
+    <footer class="c-only" data-i18n="gFootSky">Ciel&nbsp;: étoiles jusqu'à la magnitude 5,5, figures et noms de d3-celestial (Olaf Frohn, licence BSD)&nbsp;; frontières officielles de l'UAI, d'après la table de N.&nbsp;G. Roman (1987)&nbsp;; noms d'étoiles de l'UAI.</footer>
   </main>
 
   <main class="view" id="view-jour" hidden>

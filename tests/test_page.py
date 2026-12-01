@@ -259,6 +259,80 @@ class SansWebGL(Base):
         p.cliquer("#pInd button[data-ind=life]")
         p.attendre("/ans/.test(pWorld.textContent)", delai=10)
 
+    def test_ciel_sans_webgl(self):
+        p = self.ouvrir()
+        p.cliquer("#gSky")
+        p.attendre("EarthGlobe.sky().state===2")
+        p.js("EarthGlobe.flyTo({lat:5,lon:-84,range:1.6})")
+        self.immobile(p)
+        self.assertEqual(p.js(DEFAUTS), "")
+        self.assertTrue(p.js("/AD/.test(gCoord.textContent)"), p.js("gCoord.textContent"))
+
+
+class Ciel(Base):
+    """Le globe céleste : les constellations, leurs figures et leurs frontières."""
+
+    def clic_globe(self, p, x, y):
+        r = json.loads(p.js("JSON.stringify(gl.getBoundingClientRect())"))
+        for t in ("mousePressed", "mouseReleased"):
+            p.envoyer("Input.dispatchMouseEvent", {"type": t, "x": r["left"] + x, "y": r["top"] + y, "button": "left", "clickCount": 1})
+
+    def test_globe_celeste(self):
+        p = self.ouvrir()
+        p.cliquer("#gSky")
+        p.attendre("EarthGlobe.sky().state===2", quoi="données du ciel chargées")
+        self.assertTrue(p.js("gMsg.hidden"), p.js("gMsg.textContent"))
+        self.assertEqual(p.js("gq.placeholder"), "Constellation")
+        self.assertEqual(p.js("getComputedStyle(gMeasure).display"), "none", "pas de mesure de distance dans le ciel")
+        p.js("EarthGlobe.flyTo({lat:5,lon:-84,range:1.6})")
+        self.immobile(p)
+        xy = json.loads(p.js("JSON.stringify(EarthGlobe.skyPixel('Ori'))"))
+        self.clic_globe(p, xy[0], xy[1])
+        p.attendre("EarthGlobe.sky().sel==='Ori'", quoi="un clic désigne Orion")
+        self.assertIn("594", p.js("gMsg.textContent"))
+        self.assertIn("janvier", p.js("gMsg.textContent"))
+        p.saisir("gq", "taure")
+        p.attendre("/Taureau/.test(gqList.textContent)", quoi="le Taureau proposé")
+        p.js("gq.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))")
+        p.attendre("EarthGlobe.sky().sel==='Tau'", quoi="le Taureau choisi")
+        p.cliquer("#gLayers")
+        p.cliquer("#gOrient button[data-orient=old]")
+        self.assertTrue(p.js("EarthGlobe.sky().old"), "orientation des globes anciens")
+        self.assertEqual(p.js("document.querySelector('#gOrient [aria-pressed=true]').dataset.orient"), "old")
+        p.cliquer("#lang-en")
+        p.attendre("/square degrees/.test(gMsg.textContent)", quoi="la fiche suit la langue")
+        self.assertEqual(p.js(DEFAUTS), "")
+        self.vue(p, "jour")
+        self.assertFalse(p.js("EarthGlobe.sky().on"), "les leçons montrent la Terre")
+        self.vue(p, "globe")
+        p.attendre("EarthGlobe.sky().on", quoi="le ciel revient avec le globe")
+        p.recharger()
+        p.attendre("window.EarthGlobe&&EarthGlobe.sky().on&&EarthGlobe.sky().old&&EarthGlobe.sky().state===2", quoi="choix retenus")
+        p.cliquer("#gSky")
+        self.assertFalse(p.js("EarthGlobe.sky().on"))
+        p.attendre(PRET, quoi="la Terre revient")
+
+    def test_adresse(self):
+        p = self.ouvrir("globe-ciel-ori", pret=False)
+        p.attendre("window.EarthGlobe&&EarthGlobe.sky().on&&EarthGlobe.sky().sel==='Ori'", quoi="l'adresse ouvre le ciel sur Orion")
+        self.immobile(p)
+        self.assertIn("594", p.js("gMsg.textContent"))
+        p.js("location.hash='globe-fr-ciel-uma'")
+        p.attendre("EarthGlobe.sky().sel==='UMa'", quoi="une nouvelle adresse choisit la Grande Ourse")
+        p.cliquer("#lang-en")
+        time.sleep(0.5)
+        self.assertTrue(p.js("EarthGlobe.sky().on"), "changer de langue ne quitte pas le ciel")
+        p.js("location.hash='jour-fr-ciel'")
+        p.attendre("Site.view==='jour'")
+        self.assertFalse(p.js("EarthGlobe.sky().on"), "le ciel ne s'ouvre que sur le globe")
+
+    def test_ciel_en_panne(self):
+        p = self.ouvrir(sans=("*sky.json*",))
+        p.cliquer("#gSky")
+        p.attendre("!gMsg.hidden&&gMsg.classList.contains('bad')", quoi="message d'échec")
+        p.cliquer("#gSky")
+        self.assertTrue(p.js("gMsg.hidden"), "le message part avec le ciel")
+
 
 class JourEtNuit(Base):
     def test_lecture(self):

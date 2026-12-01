@@ -25,6 +25,12 @@ var EN={
   gLayersT:"Layers and settings", gNorthT:"Put north back at the top", gInT:"Zoom in", gOutT:"Zoom out", gTiltT:"Tilt the view",
   gHomeT:"Back to the whole Earth", gMeasureT:"Measure a distance", gFullT:"Full screen",
   gLBorders:"Borders and coastlines", gLNames:"Place names", gLGrid:"Meridians and parallels", gLCircles:"Tropics and polar circles", gLEquator:"Equator", jShow:"Show on the globe",
+  gSkyT:"Celestial globe: stars and constellations", gLSkyBorders:"Constellation boundaries", gLSkyNames:"Constellation and star names",
+  gLSkyAxis:"Axis of the celestial poles", gLSkyEquator:"Celestial equator", gLSkyCircles:"Ecliptic", gLSkyGrid:"Right ascension and declination",
+  gLSkySun:"Sun on the chosen date", gOrientL:"Orientation", gOrientSky:"As seen in the sky", gOrientOld:"Old celestial globe",
+  gOrientTxt:"As seen in the sky: the figures face the way they do when you look up. Old celestial globes showed the sky from outside, mirror-reversed.",
+  gHelp5:"<b>Sky.</b> The star button turns the globe into a celestial globe; click a constellation to get its name.",
+  gFootSky:"Sky: stars to magnitude 5.5, figures and names from d3-celestial (Olaf Frohn, BSD licence); official boundaries from the IAU, after the table of N. G. Roman (1987); star names from the IAU.",
   gLRelief:"Exaggerated relief", gModeL:"Level of detail", gModeLight:"Light", gModeStd:"Standard", gModeFull:"Full", gLSun:"Day and night", gLDate:"Date", gLHour:"Time (UTC)", gNow:"Now",
   gH2:"Places to explore",
   gHelp1:"<b>Move.</b> Drag the globe. On a keyboard, use the arrow keys.",
@@ -120,6 +126,12 @@ var D={
   mSeg:[" ({0} segments)"," ({0} segments)"],
   sunTxt:["Soleil au zénith à {0}. Il est midi solaire sur ce méridien.","The Sun is overhead at {0}. It is solar noon on that meridian."],
   zenith:["Soleil au zénith","Sun overhead"],
+  skyLoading:["Chargement du ciel…","Loading the sky…"],
+  skyFail:["Les données du ciel n'ont pas pu être chargées. Nouvel essai en cours ; sinon, rechargez la page.","The sky data could not be loaded. Trying again; otherwise, reload the page."],
+  skySun:["Soleil","Sun"], skyEq:["équateur céleste","celestial equator"], skyEcl:["écliptique","ecliptic"],
+  skyCoord:["AD {0} · Déc. {1}","RA {0} · Dec {1}"], skyPh:["Constellation","Constellation"], cstKind:["constellation","constellation"],
+  skyCard:["{0}\u00a0: {1} degrés carrés, {2} des 88 par la superficie\u202f; au plus haut vers 21 h en {3}.","{0}: {1} square degrees, {2} of 88 by area; highest around 9 p.m. in {3}."],
+  skyLink:["La fiche de la constellation","The constellation’s page"],
   turn:["un tour en {0}","one turn in {0}"], secs:["{0} s","{0} s"], mins:["{0} min","{0} min"],
   fLive1:["Il est midi au Soleil sur le méridien {0}. À 15° plus à l'est, midi est passé depuis une heure ; à 15° plus à l'ouest, il faut encore l'attendre une heure.","It is solar noon on the {0} meridian. 15° farther east, noon was an hour ago; 15° farther west, it is still an hour away."],
   fLive2:["Fuseau de Greenwich : {0}. Chaque fuseau vers l'est ajoute une heure, chaque fuseau vers l'ouest en retire une. Les heures sont écrites le long de l'équateur.","Greenwich zone: {0}. Each zone to the east adds an hour, each zone to the west takes one away. The times are written along the equator."],
@@ -238,7 +250,7 @@ var mode='full', M=MODES.full;
    Les réglages du globe et ceux de la leçon sont gardés dans le navigateur : on les retrouve en changeant d'onglet
    comme en rouvrant la page. Sans stockage disponible, tout fonctionne avec les valeurs par défaut. */
 var PREF_KEY='terre-choix', SHOWN=['axis','equator','circles','grid','borders','names'];
-var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false,axis:false,tz:false,sun:false,ex:10,mode:''},
+var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false,axis:false,tz:false,sun:false,ex:10,mode:'',sky:false,skyOld:false},
            pop:{ind:'pop',year:0,iso:''},
            tz:{step:0,a:{lat:45.5,lon:-73.57,n:['Montréal','Montreal']},b:{lat:48.86,lon:2.35,n:['Paris','Paris']}},
            lesson:{step:0,day:null,speed:3,ecl:true,city:0,place:null,show:{axis:true,equator:true,circles:false,grid:false,borders:true,names:true}}};
@@ -354,6 +366,16 @@ var FS_ATMO=FP+'varying vec2 vP; uniform vec3 uEye; uniform vec3 uR; uniform vec
 var VS_STAR='attribute vec4 aP; uniform mat4 uVP; uniform float uSize; varying float vB;\n'+
   'void main(){ vB=aP.w; vec4 p=uVP*vec4(aP.xyz,1.0); gl_Position=vec4(p.xy,p.w*0.9999,p.w); gl_PointSize=uSize*(0.7+aP.w); }';
 var FS_STAR=FP+'varying float vB;\nvoid main(){ gl_FragColor=vec4(vec3(0.82,0.88,1.0)*(0.25+0.75*vB),1.0); }';
+/* le globe céleste : la sphère sombre (rayon lancé par pixel), puis les étoiles en points ronds, cachées derrière l'horizon */
+var FS_SKY=FP+'varying vec2 vP; uniform vec3 uEye; uniform vec3 uR; uniform vec3 uU; uniform vec3 uF;\n'+
+  'void main(){ vec3 dir=normalize(uF+vP.x*uR+vP.y*uU); float tca=-dot(uEye,dir); float b2=dot(uEye,uEye)-tca*tca; vec3 c=vec3(0.031,0.047,0.106);\n'+
+  ' if(tca>0.0&&b2<1.0){ c=mix(vec3(0.030,0.050,0.120),vec3(0.050,0.082,0.180),sqrt(1.0-b2)); }\n'+
+  ' else if(tca>0.0){ c+=vec3(0.10,0.16,0.32)*exp(-(sqrt(b2)-1.0)/0.012)*0.5; }\n'+
+  ' gl_FragColor=vec4(c,1.0); }';
+var VS_SSTAR='attribute vec4 aP; attribute vec3 aC; uniform mat4 uVP; uniform vec3 uEye; uniform float uK; varying vec3 vC; varying float vVis;\n'+
+  'void main(){ vC=aC; vVis=dot(aP.xyz,uEye)-1.0; gl_Position=uVP*vec4(aP.xyz*1.001,1.0); gl_PointSize=max(1.5,aP.w*uK); }';
+var FS_SSTAR=FP+'varying vec3 vC; varying float vVis;\n'+
+  'void main(){ if(vVis<0.0) discard; vec2 d=gl_PointCoord-0.5; float r=dot(d,d); if(r>0.25) discard; gl_FragColor=vec4(vC,smoothstep(0.25,0.06,r)); }';
 
 function program(vs,fs,attribs,names){
   function sh(type,src){var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
@@ -376,7 +398,7 @@ function getGL(){     /* WebGL 2 si possible, sinon WebGL 1 avec l'extension des
   }
   return g;
 }
-var pTile,pLine,pAtmo,pStar, aniso=null, nightTex=null, starVao=null, triVao=null, STARS=1500, ibos={};
+var pTile,pLine,pAtmo,pStar,pSky,pSStar, aniso=null, nightTex=null, starVao=null, triVao=null, STARS=1500, ibos={};
 
 function ibo(sx,sy){
   var k=sx+'x'+sy; if(ibos[k]) return ibos[k];
@@ -841,6 +863,7 @@ function resize(){
 }
 function render(){
   frameNo++;
+  if(sky.on){ renderSky(); return; }
   gl.viewport(0,0,glc.width,glc.height);
   gl.clearColor(0.031,0.047,0.106,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   var sp=sunPos(), sv=ll2v(sp.lat,sp.lon), ex=opt.ex;
@@ -943,6 +966,7 @@ function softEvict(){
 }
 function renderSoft(fine){
   frameNo++;
+  if(sky.on){ renderSkySoft(); return; }
   var cw=glc.width, ch=glc.height, maxPx=fine?Math.min(W*H,900000):clamp(170000*(40/softCost),60000,260000);
   var sc=Math.min(1,Math.sqrt(maxPx/(cw*ch))), w=Math.max(2,Math.round(cw*sc)), h=Math.max(2,Math.round(ch*sc));
   if(!simg||simg.width!==w||simg.height!==h){ sbuf.width=w; sbuf.height=h; simg=sbx.createImageData(w,h); s32=new Uint32Array(simg.data.buffer); }
@@ -1027,6 +1051,11 @@ function drawSoftLines(ctx){
     ctx.lineWidth=lw; ctx.stroke();
   }
   ctx.save(); ctx.lineJoin='round';
+  if(sky.on){
+    if(opt.grid) set('skyGrid',1,1,1); if(opt.equator) set('equator',1,1.4,2); if(opt.circles) set('skyEcl',1,1.4,1);
+    if(opt.borders) set('skyBnd',1,1,1); set('skyFig',1,1.3,1); if(sky.sel) set('skySel',1,2,1);
+    ctx.restore(); return;
+  }
   if(opt.grid) set('grid',1,1,2);
   if(opt.borders){ set('coast',1-0.45*far,1,step); set('lakes',1-0.6*far,1,step); set('borders',1-0.3*far,1,step); }
   if(opt.equator) set('equator',1,1.4,2);
@@ -1088,6 +1117,7 @@ function drawOverlay(){
   footH=(foot.offsetHeight||30)+2;
   if(soft) drawSoftLines(ctx);
   boxes=[]; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(5,8,20,0.85)';
+  if(sky.on){ drawSkyOverlay(ctx); return; }
   var ex=opt.ex/6371008.8, i, o, p, rng=cam.range, edge=0.10*(1-1/eyeD)+0.01;
   function hOf(o){ if(o.h===undefined||o.hv!==elevVer){o.h=Math.max(0,elevAt(o.lat,o.lon)); o.hv=elevVer;} return o.h*ex; }
 
@@ -1188,10 +1218,282 @@ function drawOverlay(){
   }
 }
 
+/* ---------- le ciel : un globe céleste ----------
+   Le bouton « Ciel » remplace la Terre par la sphère des étoiles, vue de l'extérieur : les 88 constellations, leurs
+   figures et leurs frontières officielles, l'équateur céleste, l'écliptique et le Soleil à la date choisie. Par défaut,
+   les figures sont dans le sens où on les voit dans le ciel : l'ascension droite croît vers la gauche, comme l'est quand
+   on regarde vers le sud. L'option « globe céleste ancien » les retourne, comme sur les globes d'autrefois, qui
+   montraient le ciel vu de l'extérieur. Un clic désigne une constellation : la table de Roman (data/sky.json) dit à
+   laquelle appartient le point. Si la page connaît un guide des constellations (window.TERRE_CIEL, une adresse où
+   {slug} et {lang} sont remplacés), la fiche de la constellation y est liée. */
+var sky={on:false,old:false,data:null,state:0,fails:0,sel:null,want:'',cst:[],by:{},vao:null,vbo:null,n:0,pts:null,sz:null,rgb:null};
+function skyLon(ra){ return wrap180(sky.old?ra:-ra); }
+function skyV(ra,dec){ return ll2v(dec,skyLon(ra)); }
+function skyRaDec(v){ var g=v2ll(v), ra=sky.old?g.lon:-g.lon; return {ra:((ra%360)+360)%360,dec:g.lat}; }
+function skyAt(ra,dec){          /* la constellation d'un point (degrés, J2000), lue dans la table de Roman (équinoxe B1875) */
+  var d=sky.data, m=d.p1875, a=ra*DEG, f=dec*DEG, x=Math.cos(f)*Math.cos(a), y=Math.cos(f)*Math.sin(a), z=Math.sin(f);
+  var X=m[0]*x+m[1]*y+m[2]*z, Y=m[3]*x+m[4]*y+m[5]*z, Z=m[6]*x+m[7]*y+m[8]*z, r=Math.atan2(Y,X)/DEG, de=Math.asin(clamp(Z,-1,1))/DEG;
+  if(r<0) r+=360;
+  for(var i=0;i<d.roman.length;i++){ var q=d.roman[i]; if(de>=q[2]&&r>=q[0]&&r<q[1]) return sky.by[q[3]]||null; }
+  return null;
+}
+function loadSky(){
+  if(sky.state) return;
+  sky.state=1;
+  fetch('data/sky.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    sky.data=d; sky.state=2; sky.fails=0;
+    sky.cst=d.cst.map(function(c){ var o={a:c[0],la:c[1],fr:c[2],slug:c[3],ra:c[4],dec:c[5],rank:c[6],area:c[7],month:c[8],n:[c[2],c[1]],type:5,k:null}; sky.by[o.a]=o; return o; });
+    buildSky();
+    if(sky.on&&busyMsg){ busyMsg=false; showMsg(''); }
+    if(sky.want){ var w=sky.want; sky.want=''; skyGoto(w); }
+    if(!qPop.hidden) renderSearch();
+    dirty=true;
+  }).catch(function(){
+    sky.state=0; sky.fails++;
+    if(sky.on){ showKey('skyFail',true); busyMsg=true; setTimeout(function(){ if(sky.on) loadSky(); },retryDelay(sky.fails)); }
+  });
+}
+/* Le Soleil sur l'écliptique, à la date et à l'heure du curseur (année en cours ; à un dixième de degré près). */
+function eclRaDec(lam){ var l=lam*DEG, e=EPS0*DEG; return {ra:(Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l))/DEG+360)%360, dec:Math.asin(Math.sin(e)*Math.sin(l))/DEG}; }
+function sunRaDec(){
+  var n=Date.UTC(new Date().getUTCFullYear(),0,1)/864e5-10957.5+sunSt.day+sunSt.hour/24;
+  var L=280.46+0.9856474*n, g=(357.528+0.9856003*n)*DEG;
+  return eclRaDec(((L+1.915*Math.sin(g)+0.02*Math.sin(2*g))%360+360)%360);
+}
+function skyArc(pts){        /* [ra, dec, …] en centièmes de degré -> [lon, lat, …] en degrés, recoupé tous les 2° le long des grands cercles */
+  var out=[], prev=null;
+  for(var i=0;i<pts.length;i+=2){
+    var v=skyV(pts[i]/100,pts[i+1]/100);
+    if(prev){
+      var n=Math.ceil(Math.acos(clamp(dot(prev,v),-1,1))/DEG/2);
+      if(n>1){ var a=arcPts(prev,v,n); for(var k=1;k<n;k++){ var q=v2ll(a[k]); out.push(q.lon,q.lat); } }
+    }
+    var g=v2ll(v); out.push(g.lon,g.lat); prev=v;
+  }
+  return out;
+}
+function skyColor(bv){ return bv<0?[0.72,0.80,1]:bv<0.35?[0.92,0.94,1]:bv<0.8?[1,0.96,0.86]:bv<1.4?[1,0.84,0.66]:[1,0.72,0.58]; }
+function buildSky(){         /* tracés et étoiles, refaits quand l'orientation change */
+  var d=sky.data; if(!d) return;
+  var fig=[], grid=[], ecl=[], p, i, j;
+  d.lines.forEach(function(l){ l[1].forEach(function(q){ fig.push(skyArc(q)); }); });
+  lineSet('skyFig',fig,[0.50,0.69,1,0.9],true);
+  lineSet('skyBnd',d.bounds.map(function(b){ return skyArc(b[2]); }),[0.85,0.71,0.35,0.5],true);
+  for(i=0;i<=360;i+=2){ var e=eclRaDec(i); ecl.push(Math.round(e.ra*100),Math.round(e.dec*100)); }
+  lineSet('skyEcl',[skyArc(ecl)],[1,0.62,0.30,0.9],true);
+  for(i=0;i<24;i++){ p=[]; for(j=-85;j<=85;j+=5) p.push(i*1500,j*100); grid.push(skyArc(p)); }
+  for(j=-80;j<=80;j+=10){ if(!j) continue; p=[]; for(i=0;i<=360;i+=5) p.push(i*100,j*100); grid.push(skyArc(p)); }
+  lineSet('skyGrid',grid,[0.72,0.80,1,0.24],true);
+  skySelLines();
+  var s=d.stars, n=s.length/4, buf=new Float32Array(n*7);
+  sky.n=n; sky.pts=new Float32Array(n*3); sky.sz=new Float32Array(n); sky.rgb=[];
+  for(i=0;i<n;i++){
+    var v=skyV(s[i*4]/100,s[i*4+1]/100), m=s[i*4+2]/100, c=skyColor(s[i*4+3]/100), k=0.55+0.45*clamp((5.5-m)/4,0,1), sz=clamp(1.35*(6.2-m),1.4,10);
+    sky.pts[i*3]=v[0]; sky.pts[i*3+1]=v[1]; sky.pts[i*3+2]=v[2]; sky.sz[i]=sz;
+    sky.rgb.push('rgb('+Math.round(c[0]*k*255)+','+Math.round(c[1]*k*255)+','+Math.round(c[2]*k*255)+')');
+    buf.set([v[0],v[1],v[2],sz,c[0]*k,c[1]*k,c[2]*k],i*7);
+  }
+  skyStars(buf);
+}
+function skyStars(buf){
+  if(!gl) return;
+  if(!buf){       /* retour du contexte WebGL : les étoiles sont refaites à partir des tableaux en mémoire */
+    if(!sky.pts) return;
+    buf=new Float32Array(sky.n*7);
+    for(var i=0;i<sky.n;i++){ var c=sky.rgb[i].match(/\d+/g); buf.set([sky.pts[i*3],sky.pts[i*3+1],sky.pts[i*3+2],sky.sz[i],c[0]/255,c[1]/255,c[2]/255],i*7); }
+  }
+  if(sky.vbo) gl.deleteBuffer(sky.vbo);
+  if(sky.vao) gl.deleteVertexArray(sky.vao);
+  sky.vao=gl.createVertexArray(); gl.bindVertexArray(sky.vao);
+  sky.vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,sky.vbo); gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,16);
+  gl.bindVertexArray(null);
+}
+function skySelLines(){
+  var d=sky.data, a=sky.sel&&sky.sel.a; if(!d) return;
+  lineSet('skySel',a?d.bounds.filter(function(b){ return b[0]===a||b[1]===a; }).map(function(b){ return skyArc(b[2]); }):[],[1,0.84,0.29,1],true);
+}
+function skyK(){ return clamp(1.9/cam.range,0.7,2.4); }          /* les étoiles grossissent un peu quand on s'approche */
+function renderSky(){
+  gl.viewport(0,0,glc.width,glc.height);
+  gl.clearColor(0.031,0.047,0.106,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  gl.useProgram(pSky.p);
+  gl.uniform3f(pSky.uEye,eye[0],eye[1],eye[2]); gl.uniform3f(pSky.uF,fwd[0],fwd[1],fwd[2]);
+  gl.uniform3f(pSky.uR,rgt[0]*TANV*aspect,rgt[1]*TANV*aspect,rgt[2]*TANV*aspect); gl.uniform3f(pSky.uU,upv[0]*TANV,upv[1]*TANV,upv[2]*TANV);
+  gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(pLine.p);
+  gl.uniformMatrix4fv(pLine.uVP,false,VP); gl.uniform1f(pLine.uEx,0); gl.uniform3f(pLine.uEye,eye[0],eye[1],eye[2]); gl.uniform1f(pLine.uFade,0.05*eyeD);
+  function lines(name){ var s=lineSets[name]; if(!s||!s.vao) return; gl.uniform4f(pLine.uColor,s.color[0],s.color[1],s.color[2],s.color[3]); gl.bindVertexArray(s.vao); gl.drawArrays(gl.LINES,0,s.count); }
+  if(opt.grid) lines('skyGrid');
+  if(opt.equator) lines('equator');
+  if(opt.circles) lines('skyEcl');
+  if(opt.borders) lines('skyBnd');
+  lines('skyFig');
+  if(sky.sel) lines('skySel');
+  if(sky.vao){
+    gl.useProgram(pSStar.p);
+    gl.uniformMatrix4fv(pSStar.uVP,false,VP); gl.uniform3f(pSStar.uEye,eye[0],eye[1],eye[2]); gl.uniform1f(pSStar.uK,DPR*skyK());
+    gl.bindVertexArray(sky.vao); gl.drawArrays(gl.POINTS,0,sky.n);
+  }
+  gl.bindVertexArray(null);
+}
+function renderSkySoft(){      /* sans WebGL : la sphère est un disque teinté ; tracés, étoiles et noms vont sur la toile 2D */
+  var g=sctx, cw=glc.width, ch=glc.height, n=120, pts=[], cut=false;
+  g.setTransform(1,0,0,1,0,0); g.fillStyle='#080c1b'; g.fillRect(0,0,cw,ch);
+  /* le contour de la sphère : le cercle où le regard l'effleure */
+  var u=norm(cross(eye,Math.abs(eye[1])<0.9*eyeD?[0,1,0]:[1,0,0])), w=norm(cross(eye,u)), c0=1/(eyeD*eyeD), r0=Math.sqrt(Math.max(0,1-c0));
+  for(var i=0;i<n;i++){
+    var a=i/n*TAU, P=[eye[0]*c0+(u[0]*Math.cos(a)+w[0]*Math.sin(a))*r0, eye[1]*c0+(u[1]*Math.cos(a)+w[1]*Math.sin(a))*r0, eye[2]*c0+(u[2]*Math.cos(a)+w[2]*Math.sin(a))*r0];
+    var x=P[0]-eye[0], y=P[1]-eye[1], z=P[2]-eye[2], zf=x*fwd[0]+y*fwd[1]+z*fwd[2];
+    if(zf<=1e-6){ cut=true; break; }
+    pts.push([((x*rgt[0]+y*rgt[1]+z*rgt[2])/(zf*TANV*aspect)*0.5+0.5)*cw,(0.5-(x*upv[0]+y*upv[1]+z*upv[2])/(zf*TANV)*0.5)*ch]);
+  }
+  g.fillStyle='#0b1430';
+  if(cut){ g.fillRect(0,0,cw,ch); return; }      /* tout près de la sphère, elle remplit la vue */
+  g.beginPath(); pts.forEach(function(q,k){ if(k) g.lineTo(q[0],q[1]); else g.moveTo(q[0],q[1]); }); g.closePath(); g.fill();
+}
+function skyLabelOf(o){ return li?o.la:o.fr; }
+function drawSkyOverlay(ctx){
+  var d=sky.data, i, p, k=skyK();
+  if(opt.axis) drawAxis(ctx);
+  if(!d) return;
+  if(soft){
+    for(i=0;i<sky.n;i++){
+      var v=[sky.pts[i*3],sky.pts[i*3+1],sky.pts[i*3+2]]; p=project(v,0); if(!p) continue;
+      ctx.fillStyle=sky.rgb[i]; ctx.beginPath(); ctx.arc(p[0],p[1],Math.max(0.7,sky.sz[i]*0.42*k),0,TAU); ctx.fill();
+    }
+  }
+  var edge=0.10*(1-1/eyeD)+0.01;
+  if(opt.sun){        /* le Soleil sur l'écliptique, à la date choisie */
+    var s=sunRaDec(), sv=skyV(s.ra,s.dec); p=limb(sv)>0?project(sv,0):null;
+    if(p){
+      ctx.save(); ctx.fillStyle='#ffd24a'; ctx.strokeStyle='#ffd24a'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(p[0],p[1],5,0,TAU); ctx.fill();
+      for(i=0;i<8;i++){ var a=i*TAU/8; ctx.beginPath(); ctx.moveTo(p[0]+Math.cos(a)*8,p[1]+Math.sin(a)*8); ctx.lineTo(p[0]+Math.cos(a)*12,p[1]+Math.sin(a)*12); ctx.stroke(); }
+      ctx.restore();
+      label(p,t('skySun'),'600 12px '+FONT,'#ffd24a','left',16,0);
+    }
+  }
+  if(opt.circles||opt.equator){      /* les noms des deux grands cercles, sur le devant */
+    [[opt.equator,function(l){return {ra:l,dec:0};},'skyEq'],[opt.circles,eclRaDec,'skyEcl']].forEach(function(c){
+      if(!c[0]) return;
+      var best=null, bl=-1;
+      for(var l=0;l<360;l+=10){ var q=c[1](l), v=skyV(q.ra,q.dec), lv=limb(v); if(lv>bl){bl=lv; best=v;} }
+      if(best&&bl>edge){ p=project(best,0); if(p) label(p,t(c[2]),'500 11px '+FONT,c[2]==='skyEq'?'rgba(255,214,110,0.95)':'rgba(255,170,100,0.95)','center',0,-11); }
+    });
+  }
+  if(sky.sel){
+    var sv2=skyV(sky.sel.ra,sky.sel.dec); p=limb(sv2)>edge?project(sv2,0):null;
+    if(p) label(p,skyLabelOf(sky.sel).toUpperCase(),'700 13px '+FONT,'#ffd24a','center',0,0);
+  }
+  if(!opt.names) return;
+  /* les étoiles nommées les plus brillantes, puis les constellations */
+  var lim=cam.range>2?1.0:cam.range>1.2?1.7:2.6;
+  d.names.forEach(function(s){
+    if(s[2]/100>lim) return;
+    var v=skyV(s[0]/100,s[1]/100); if(limb(v)<edge) return;
+    var q=project(v,0); if(q) label(q,s[3+li],'500 11px '+FONT,'rgba(255,240,205,0.95)','left',6,0);
+  });
+  var big=cam.range>2.2?40:cam.range>1.4?60:88;          /* de loin, seulement les plus grandes */
+  sky.cst.forEach(function(o){
+    if(o===sky.sel||o.rank>big) return;
+    var v=skyV(o.ra,o.dec); if(limb(v)<edge) return;
+    var q=project(v,0); if(q) label(q,skyLabelOf(o).toUpperCase(),'600 11px '+FONT,'rgba(160,185,235,0.95)','center',0,0);
+  });
+}
+function hmStr(ra){ var h=ra/15, hh=Math.floor(h+1e-9), mm=Math.round((h-hh)*60); if(mm===60){hh=(hh+1)%24; mm=0;} return li?hh+'h '+pad(mm)+'m':hh+' h '+pad(mm)+' min'; }
+function skyHud(){
+  var P=hover?pick(hover.x,hover.y):null, v=P?norm(P):norm(ll2v(cam.lat,cam.lon));
+  if(hover&&!P){ setText('gCoord','—'); setText('gElev',''); }
+  else{
+    var rd=skyRaDec(v); setText('gCoord',tf('skyCoord',hmStr(rd.ra),(rd.dec<0?'−':'+')+nf(Math.abs(rd.dec),0)+'°'));
+    var o=sky.data?skyAt(rd.ra,rd.dec):null; setText('gElev',o?skyLabelOf(o):'');
+  }
+  setText('gAlt',''); setText('gEx',soft?t('softNote'):'');
+  var sc=$('gScale'); if(!sc.hidden) sc.hidden=true;
+  $('gNeedle').setAttribute('transform','rotate('+(-cam.heading/DEG).toFixed(1)+' 12 12)');
+  var tb=$('gTilt'), tp=String(cam.tilt>0.05); if(tb.getAttribute('aria-pressed')!==tp) tb.setAttribute('aria-pressed',tp);
+}
+function skyCard(o){
+  var url=typeof window.TERRE_CIEL==='string'?window.TERRE_CIEL.replace('{slug}',encodeURIComponent(o.slug)).replace('{lang}',li?'en':'fr'):'';
+  var nom='<b>'+esc(skyLabelOf(o))+'</b>'+(li||o.fr===o.la?'':' (<i>'+esc(o.la)+'</i>)');
+  var rang=li?o.rank+(o.rank%100>=11&&o.rank%100<=13?'th':['th','st','nd','rd','th','th','th','th','th','th'][o.rank%10]):o.rank+(o.rank===1?'ʳᵉ':'ᵉ');
+  return tf('skyCard',nom,nf(o.area,0),rang,MONTHS[li][o.month-1])+(url?' <a class="inline" href="'+esc(url)+'" target="_blank" rel="noopener">'+t('skyLink')+'</a>':'');
+}
+function skySelect(o){
+  sky.sel=o||null; skySelLines();
+  if(o) showMsg(skyCard(o)); else if(!busyMsg) showMsg('');
+  dirty=true;
+}
+function skyTap(x,y){
+  var P=pick(x,y); if(!P||!sky.data){ skySelect(null); return; }
+  var rd=skyRaDec(norm(P)), o=skyAt(rd.ra,rd.dec);
+  skySelect(o===sky.sel?null:o);
+}
+function skySearch(txt){
+  var q=fold(txt), out=[]; if(!q||!sky.data) return out;
+  var sq=' '+q;
+  sky.cst.forEach(function(o){
+    if(o.k===null){ setKeys(o); o.k3=keyOf(o.a); }
+    var s=-1;
+    [o.k,o.k2,o.k3].forEach(function(k){ var p=k.indexOf(sq), v=p===0?(k.length===sq.length?0:1):p>0?2:k.indexOf(q)>=0?3:-1; if(v>=0&&(s<0||v<s)) s=v; });
+    if(s>=0) out.push([s*100+o.rank/100,o]);
+  });
+  out.sort(function(a,b){ return a[0]-b[0]; });
+  return out.slice(0,8).map(function(x){ return x[1]; });
+}
+function skyChoose(o){
+  skySelect(o);
+  flyTo({lat:o.dec,lon:skyLon(o.ra),range:clamp(Math.sqrt(o.area)/22,0.6,2.6)});
+  qIn.value=o.n[li]; closeSearch(); if(coarse) qIn.blur();
+}
+/* Les éléments marqués .t-only ne servent qu'à la Terre, ceux marqués .c-only qu'au ciel. */
+var phFr=$('gq').getAttribute('placeholder');
+function skyTexts(){ qIn.placeholder=sky.on?t('skyPh'):li?Site.EN.gPh:phFr; }
+function setSky(on,quiet){
+  if(on===sky.on) return;
+  sky.on=on;
+  if(on){ if(measure.on) setMeasure(false); pin=null; tourMsg=null; closeSearch(); qIn.value=''; showMsg(''); loadSky(); }
+  else{ sky.sel=null; closeSearch(); qIn.value=''; showMsg(''); }
+  stage.classList.toggle('sky',on); $('view-globe').classList.toggle('sky',on);
+  $('gSky').setAttribute('aria-pressed',String(on));
+  if(on&&sky.state===1){ showKey('skyLoading'); busyMsg=true; }
+  skyTexts(); hud={}; dirty=true;
+  if(!quiet){ prefs.globe.sky=on; savePrefs(); }
+}
+function setOrient(old){
+  sky.old=old; prefs.globe.skyOld=old; savePrefs();
+  document.querySelectorAll('#gOrient button').forEach(function(b){ b.setAttribute('aria-pressed',String((b.getAttribute('data-orient')==='old')===old)); });
+  /* la vue reste sur le même coin du ciel : la longitude du point visé change de signe */
+  cam.lon=wrap180(-cam.lon); cam.heading=-cam.heading;
+  buildSky(); dirty=true;
+}
+/* Une adresse comme #globe-fr-ciel ou #globe-fr-ciel-ori (« sky » en anglais, abréviation de l'UAI) ouvre le globe
+   céleste, centré sur la constellation demandée ; un lien du guide des constellations y mène. Sans ces mots,
+   l'adresse ne change rien au mode en cours. */
+function skyGoto(a){
+  if(!sky.data){ sky.want=a; return; }
+  var o=null; sky.cst.forEach(function(c){ if(c.a.toLowerCase()===a) o=c; });
+  if(o) skyChoose(o);
+}
+function skyFromHash(){
+  var parts=(location.hash||'').slice(1).toLowerCase().split('-'), i=parts.indexOf('ciel'); if(i<0) i=parts.indexOf('sky');
+  if(i<0||Site.view!=='globe') return;
+  if(!sky.on) setSky(true);
+  var a=parts.filter(function(p,k){ return k!==i&&/^[a-z]{3}$/.test(p)&&p!=='day'; })[0];
+  if(a) skyGoto(a);
+}
+window.addEventListener('hashchange',function(){ if(inited) skyFromHash(); });
+$('gSky').addEventListener('click',function(){ setSky(!sky.on); });
+document.querySelectorAll('#gOrient button').forEach(function(b){ b.addEventListener('click',function(){ var o=b.getAttribute('data-orient')==='old'; if(o!==sky.old) setOrient(o); }); });
+
 /* ---------- barre d'état ---------- */
 var hud={};
 function setText(id,s){ if(hud[id]!==s){hud[id]=s; $(id).textContent=s;} }
 function updateHud(){
+  if(sky.on){ skyHud(); return; }
   var P=hover?pick(hover.x,hover.y):null, g=P?v2ll(P):{lat:cam.lat,lon:cam.lon};
   if(hover&&!P){ setText('gCoord','—'); setText('gElev',''); }
   else{
@@ -1294,6 +1596,7 @@ function endPtr(ev){
       var now=performance.now();
       if(measure.on) addMeasure(p.x,p.y);
       else if(now-lastClick<350){ zoomBy(0.45,p.x,p.y); now=0; }
+      else if(sky.on) skyTap(p.x,p.y);
       else if(pop.on) popTap(p.x,p.y);
       else if(tz.on&&ev.pointerType!=='mouse'){ hover=p; dirty=true; }       /* écran tactile : l'appui tient lieu de survol */
       lastClick=now;
@@ -1362,6 +1665,7 @@ function parseCoords(s){
   return {lat:lat,lon:lon};
 }
 function search(txt){
+  if(sky.on) return skySearch(txt);
   var out=[], c=parseCoords(txt);
   if(c) return [{coords:true,lat:c.lat,lon:c.lon,n:[coordStr(c.lat,c.lon),coordStr(c.lat,c.lon)]}];
   var q=fold(txt); if(!q||!places) return out;
@@ -1388,7 +1692,7 @@ function later(fn,ms){          /* fn après une pause de ms ; .flush() l'exécu
   d.cancel=function(){ clearTimeout(id); id=0; };
   return d;
 }
-function kindOf(o){return o.coords?t('coords'):o.type===0?t('country'):o.cap?t('capital'):t('city');}
+function kindOf(o){return o.type===5?t('cstKind'):o.coords?t('coords'):o.type===0?t('country'):o.cap?t('capital'):t('city');}
 function renderSearch(){
   var txt=qIn.value.trim();
   qItems=txt?search(txt):[]; qAct=qItems.length?0:-1;
@@ -1399,6 +1703,7 @@ function renderSearch(){
       var ad=o.ai>=0&&places.admins[o.ai], an=ad?(li&&ad[1]?ad[1]:ad[0]):'', cn=o.ci>=0?places.countries[o.ci].n[li]:'';
       sub=an&&an!==cn?(cn?an+', '+cn:an):cn;
     }
+    if(o.type===5&&!li&&o.la!==o.fr) sub=o.la;
     h+='<li role="option" id="gq-'+i+'" data-i="'+i+'" aria-selected="'+(i===qAct)+'" class="'+(i===qAct?'act':'')+'"><span class="n">'+esc(o.n[li])+(sub?' <span class="c">'+esc(sub)+'</span>':'')+'</span><span class="l">'+kindOf(o)+'</span></li>';
   });
   qList.innerHTML=h; qList.hidden=!qItems.length;
@@ -1415,6 +1720,7 @@ function setAct(i){
 }
 function closeSearch(){qPop.hidden=true; qIn.setAttribute('aria-expanded','false'); qIn.removeAttribute('aria-activedescendant');}
 function choosePlace(o){
+  if(o.type===5){ skyChoose(o); return; }
   var range=o.coords?0.25:o.type===0?clamp(o.span*DEG*1.9,0.08,1.7):(o.rank<=2?0.14:0.1);
   pin={v:ll2v(o.lat,o.lon),lat:o.lat,lon:o.lon,n:o.n[li],src:o};
   tourMsg=null; if(!measure.on) showMsg('');
@@ -2085,6 +2391,8 @@ M=MODES[mode];
 SHOWN.forEach(function(k){setOpt(k,prefs.globe[k]);}); setOpt('sun',prefs.globe.sun); setOpt('tz',prefs.globe.tz);
 tz.a=prefs.tz.a; tz.b=prefs.tz.b;
 opt.ex=prefs.globe.ex; $('gRelief').value=opt.ex; $('gReliefOut').textContent='× '+opt.ex;
+sky.old=prefs.globe.skyOld;
+document.querySelectorAll('#gOrient button').forEach(function(b){ b.setAttribute('aria-pressed',String((b.getAttribute('data-orient')==='old')===sky.old)); });
 
 /* ---------- langue et vue ---------- */
 Site.onLang(function(l){
@@ -2094,12 +2402,16 @@ Site.onLang(function(l){
   if(pin&&pin.src){ if(qIn.value===pin.src.n[1-li]) qIn.value=pin.src.n[li]; pin.n=pin.src.n[li]; }
   if(measure.on) measureMsg(); else if(tourMsg) showMsg(tourMsg[7+li]);
   else if(msgKey){ var mb=busyMsg; showKey(msgKey,msgEl.classList.contains('bad')); busyMsg=mb; }
+  skyTexts(); if(sky.on&&sky.sel) showMsg(skyCard(sky.sel));
   if(!qPop.hidden) renderSearch();
   dirty=true;
 });
 Site.onView(function(v){
+  if(v!=='globe'&&sky.on) setSky(false,true);       /* les leçons montrent la Terre ; le choix est retrouvé au retour */
   var here=v==='globe'||v==='jour'||v==='fuseaux'||v==='population';
   if(here&&!inited) init();
+  if(v==='globe'&&prefs.globe.sky&&!sky.on) setSky(true,true);
+  if(v==='globe') skyFromHash();
   if(v!=='jour'&&lesson.on) leaveLesson();
   if(v!=='fuseaux'&&tz.on) leaveTz();
   if(v!=='population'&&pop.on) leavePop();
@@ -2115,6 +2427,8 @@ function setupGL(){       /* programmes et objets fixes ; refait après une pert
   pLine=program(VS_LINE,FS_LINE,['aDir','aElev'],['uVP','uEx','uEye','uColor','uFade']);
   pAtmo=program(VS_ATMO,FS_ATMO,['aP'],['uEye','uR','uU','uF','uSun','uSunOn']);
   pStar=program(VS_STAR,FS_STAR,['aP'],['uVP','uSize']);
+  pSky=program(VS_ATMO,FS_SKY,['aP'],['uEye','uR','uU','uF']);
+  pSStar=program(VS_SSTAR,FS_SSTAR,['aP','aC'],['uVP','uEye','uK']);
   aniso=gl.getExtension('EXT_texture_filter_anisotropic');
   var s=20240611, st=new Float32Array(STARS*4);
   function rnd(){s=(s*1103515245+12345)&0x7fffffff; return s/0x7fffffff;}
@@ -2140,13 +2454,14 @@ function glLost(){
   gl=null; glGen++;
   tiles.clear(); usedBytes=0; ibos={};
   for(var k in lineSets){ lineSets[k].vao=lineSets[k].vbo=null; }
+  sky.vao=sky.vbo=null;
   nightTex=tzTexReal=tzTexIdeal=paysTex=palTex=null; palKey=''; pal.key='';
   showKey('lost',true);
 }
 function glBack(){
   gl=glCtx;
   try{ setupGL(); }catch(e){ gl=null; return; }
-  rebuildLines();
+  rebuildLines(); skyStars();
   if(tzState||paysState) ensurePal();
   if(tzState) tzTexIdeal=lumTex(tzIdeal,2048,1);
   if(tzPx) tzTexReal=lumTex(tzPx,TZW,TZH);
@@ -2205,5 +2520,8 @@ function frame(now){
   if(soft){ renderSoft(false); refineAt=now+280; } else render();
   drawOverlay(); updateHud();
 }
-window.EarthGlobe={cam:cam,opt:opt,flyTo:flyTo,redraw:function(){dirty=true;},stats:function(){return {soft:soft,tiles:soft?softTiles.size:tiles.size,loading:loading+softLoading,mb:Math.round((usedBytes+softBytes)/1048576),level:gl||soft?wantedLevel():-1,cost:Math.round(softCost)};}};
+window.EarthGlobe={cam:cam,opt:opt,flyTo:flyTo,redraw:function(){dirty=true;},
+  sky:function(){return {on:sky.on,old:sky.old,state:sky.state,sel:sky.sel?sky.sel.a:null};},
+  skyPixel:function(a){var o=sky.by[a]; return o?project(skyV(o.ra,o.dec),0):null;},
+  stats:function(){return {soft:soft,tiles:soft?softTiles.size:tiles.size,loading:loading+softLoading,mb:Math.round((usedBytes+softBytes)/1048576),level:gl||soft?wantedLevel():-1,cost:Math.round(softCost)};}};
 })();
