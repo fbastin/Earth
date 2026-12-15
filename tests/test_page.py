@@ -1,4 +1,4 @@
-"""La page elle-même, dans un Chrome sans interface : chargement, cinq vues, deux langues, pannes de réseau,
+"""La page elle-même, dans un Chrome sans interface : chargement, six vues, deux langues, pannes de réseau,
 écran étroit, écran tactile, perte de l'affichage 3D, navigateur sans WebGL.
 
 Ces tests sont sautés si aucun Chrome n'est trouvé (voir navigateur.py) ; avec la variable EXIGER_NAVIGATEUR, cette
@@ -11,7 +11,7 @@ import json, os, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import navigateur  # noqa: E402
 
-VUES = ["globe", "jour", "fuseaux", "population", "saisons"]
+VUES = ["globe", "continents", "jour", "fuseaux", "population", "saisons"]
 PRET = "window.EarthGlobe&&EarthGlobe.stats().tiles>0&&EarthGlobe.stats().loading===0"
 INDICATEURS_PRETS = "!document.querySelector('#pInd button[data-ind=fert]').disabled"
 # Texte visible qui trahit une traduction ou une valeur manquante.
@@ -251,10 +251,11 @@ class SansWebGL(Base):
         p = self.ouvrir()
         self.assertTrue(p.js("EarthGlobe.stats().soft"))
         self.assertTrue(p.js("gMsg.hidden"), p.js("gMsg.textContent"))
-        for v in ("jour", "fuseaux", "population"):
+        for v in ("continents", "jour", "fuseaux", "population"):
             self.vue(p, v)
             p.attendre(PRET)
             self.assertEqual(p.js(DEFAUTS), "", v)
+        self.assertEqual(p.js("EarthGlobe.continent(55.75,37.62)"), 6, "carte des continents sans WebGL")
         p.attendre(INDICATEURS_PRETS)
         p.cliquer("#pInd button[data-ind=life]")
         p.attendre("/ans/.test(pWorld.textContent)", delai=10)
@@ -409,6 +410,77 @@ class Fuseaux(Base):
         apres = p.js(barre)
         time.sleep(0.8)
         self.assertEqual(p.js(barre), apres, "le point désigné reste affiché après l'appui")
+
+
+class Continents(Base):
+    PRETE = "window.EarthGlobe&&EarthGlobe.continent(48.86,2.35)>0&&!/Chargement|Loading/.test(cLive.textContent)"
+    LEGENDE = "[...document.querySelectorAll('#cKey button')].map(b=>b.textContent).join('|')"
+
+    def ouvrir_continents(self, **options):
+        p = self.ouvrir("continents", **options)
+        p.attendre(self.PRETE, quoi="carte des continents prête")
+        return p
+
+    def test_pays_sur_deux_continents(self):
+        """Les pays coupés en deux le sont au bon endroit, et les terres lointaines vont au continent où elles sont."""
+        p = self.ouvrir_continents()
+        # 1 Asie, 2 Afrique, 3 Amérique du Nord, 4 Amérique du Sud, 5 Antarctique, 6 Europe, 7 Océanie
+        lieux = [("Moscou", 55.75, 37.62, 6), ("Kaliningrad", 54.71, 20.51, 6), ("Novossibirsk", 55.03, 82.92, 1),
+                 ("Vladivostok", 43.3, 132.0, 1), ("Kazakhstan, à l'ouest du fleuve Oural", 50.5, 50.0, 6),
+                 ("Aktioubé", 50.28, 57.17, 1), ("Mangychlak", 43.5, 52.5, 1), ("Tbilissi", 41.72, 44.79, 1),
+                 ("Istanbul, rive européenne", 41.04, 28.83, 6), ("Istanbul, rive asiatique", 41.02, 29.12, 1),
+                 ("Edirne", 41.68, 26.56, 6), ("Ankara", 39.93, 32.86, 1), ("Le Caire", 30.04, 31.24, 2),
+                 ("Louxor", 25.69, 32.64, 2), ("Sinaï", 28.56, 33.95, 1), ("Chypre", 35.1, 33.3, 1),
+                 ("Madrid", 40.42, -3.7, 6), ("Gran Canaria", 27.95, -15.6, 2), ("Guyane", 4.0, -53.0, 4),
+                 ("Hawaï", 19.6, -155.5, 7), ("Colorado", 39.0, -105.5, 3), ("Panama", 8.5, -80.5, 3), ("Colombie", 5.0, -74.0, 4),
+                 ("Groenland", 72.0, -40.0, 3), ("Bornéo", -1.0, 114.0, 1), ("Papouasie indonésienne", -4.0, 138.0, 7),
+                 ("Sydney", -33.8, 150.9, 7), ("Antarctique", -80.0, 0.0, 5), ("océan Atlantique", 30.0, -40.0, 0)]
+        for nom, lat, lon, attendu in lieux:
+            self.assertEqual(p.js("EarthGlobe.continent(%s,%s)" % (lat, lon)), attendu, nom)
+
+    def test_legende_et_decoupages(self):
+        p = self.ouvrir_continents()
+        self.assertEqual(p.js(self.LEGENDE).count("|"), 6, "sept continents")
+        p.cliquer("#cKey button[data-c='6']")
+        p.attendre("/Europe/.test(cLive.textContent)&&/km²/.test(cLive.textContent)", delai=5, quoi="fiche de l'Europe")
+        self.assertEqual(p.js("document.querySelector('#cKey button[aria-pressed=true]').dataset.c"), "6")
+        for modele, n, nom in (("6", 6, "Amérique"), ("5", 5, "Amérique"), ("eu", 6, "Eurasie"), ("7", 7, "Amérique du Sud")):
+            p.cliquer("#cModels button[data-model='%s']" % modele)
+            p.attendre("document.querySelectorAll('#cKey button').length===%d" % n, delai=5, quoi="découpage %s" % modele)
+            self.assertIn(nom, p.js(self.LEGENDE).split("|"), modele)
+            self.assertTrue(p.js("document.querySelector('#cSteps li[data-step=\"3\"]').classList.contains('on')"), modele)
+            self.assertEqual(p.js(DEFAUTS), "", modele)
+        p.cliquer("#cModels button[data-model='6']")
+        p.cliquer("#cKey button[data-c='3']")
+        p.attendre("/Amérique/.test(cLive.textContent)&&/42,5/.test(cLive.textContent)", delai=5, quoi="l'Amérique entière : deux continents additionnés")
+        p.recharger()
+        p.attendre(self.PRETE)
+        p.attendre("document.querySelectorAll('#cKey button').length===6&&/Six continents/.test(cLive.textContent)", delai=5,
+                   quoi="étape et découpage retrouvés après rechargement")
+
+    def test_limite_europe_asie(self):
+        p = self.ouvrir_continents()
+        p.cliquer("#cSteps li[data-step='2'] .go")
+        p.attendre("/ligne blanche/.test(cLive.textContent)", delai=5)
+        p.cliquer("#cPlaces button[data-place='2']")
+        p.attendre("/Istanbul/.test(cLive.textContent)", delai=5)
+        self.immobile(p)
+        self.assertLess(p.js("EarthGlobe.cam.range"), 0.2, "le globe s'approche du Bosphore")
+        self.assertEqual(p.js("document.querySelector('#cPlaces button[aria-pressed=true]').dataset.place"), "2")
+
+    def test_survol_et_anglais(self):
+        p = self.ouvrir_continents(largeur=820, hauteur=1100, tactile=True)
+        p.cliquer("#cKey button[data-c='2']")
+        self.immobile(p)
+        r = json.loads(p.js("(function(){var r=document.getElementById('gl').getBoundingClientRect();"
+                            "return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()"))
+        p.toucher(r["x"], r["y"])
+        p.attendre("/^Afrique · /.test(gElev.textContent)", delai=5, quoi="l'appui désigne le continent et le pays")
+        p.cliquer("#lang-en")
+        p.attendre("document.documentElement.lang==='en'")
+        p.attendre("/^Africa · /.test(gElev.textContent)&&/Africa/.test(cLive.textContent)&&/million km/.test(cLive.textContent)", delai=5)
+        self.assertIn("Asia", p.js(self.LEGENDE).split("|"))
+        self.assertEqual(p.js(DEFAUTS), "")
 
 
 class Population(Base):

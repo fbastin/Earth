@@ -102,6 +102,26 @@ var EN_P={
   pFoot:"Population: United Nations, World Population Prospects 2024 (medium variant, as of 1 July). GDP per capita: World Bank (World Development Indicators), then International Monetary Fund (<a class=\"inline\" href=\"https://www.imf.org/en/Publications/WEO\">World Economic Outlook Database</a>) and the OECD long-term scenario, spliced and converted to constant 2021 international dollars. 80% ranges computed from the past errors of projections by the <a class=\"inline\" href=\"https://github.com/fbastin/pib-mondial\">pib-mondial</a> project. Children per woman, life expectancy, CO₂ per capita and urban population: <a class=\"inline\" href=\"https://ourworldindata.org\">Our World in Data</a> (CC BY), based on the United Nations (World Population Prospects 2024, World Urbanization Prospects 2025) and the Global Carbon Project. Borders are indicative (Natural Earth)."
 };
 for(ek in EN_P) Site.EN[ek]=EN_P[ek];
+var EN_C={
+  cH1:"Continents",
+  cLede:"Oceans cover more than two thirds of the Earth. The land forms a few large masses, the <b>continents</b>, surrounded by islands. How many there are and where they end is partly a convention, which changes from one country to another.",
+  cKeyAria:"Continents", cModelsAria:"Ways of dividing the land",
+  c1h:"Seven great masses of land",
+  c1p:"Seen from space, the Earth is mostly blue: oceans cover 71% of its surface. The land is grouped into continents. In Quebec, as in English-speaking countries, there are seven: Asia, Africa, North America, South America, Antarctica, Europe and Oceania. Hover over the globe, or touch it, to read the name of the continent and the country.",
+  c2h:"From largest to smallest",
+  c2p:"Asia is by far the largest continent: nearly a third of the land, and more than half of the planet's people. Oceania is the smallest; it brings together Australia, New Guinea, New Zealand and thousands of Pacific islands. Each continent has its islands: Madagascar is part of Africa, Japan of Asia, Greenland of North America. Pick a continent from the list, or click the globe.",
+  c3h:"Where does a continent end?",
+  c3p:"Most continents are separated by oceans. Some touch, though, through a narrow strip of land called an isthmus: Africa and Asia at Suez, the two Americas at Panama. Between Europe and Asia there is neither ocean nor isthmus: the boundary, drawn in white on the globe, is a convention. It follows the Ural Mountains and the Ural River, the Caspian Sea, the Caucasus, the Black Sea and the Bosphorus. Russia, Kazakhstan, Turkey and Egypt thus stretch across two continents.",
+  c4h:"How many continents?",
+  c4p:"The number of continents is not a law of nature: it is a way of dividing up the land, and it changes from one country to another. The land stays the same; only the colours change. Pick a division.",
+  c5h:"Continents move",
+  c5p:"Continents do not stay put. They ride on plates that slide a few centimetres a year, roughly as fast as fingernails grow. About 200 million years ago, almost all the land formed a single supercontinent, Pangaea. Look at the coasts of South America and Africa: they fit together like two pieces of a jigsaw puzzle. The Atlantic Ocean opened up between them, and it is still widening. The “Iceland” and “East African Rift” tours of the <a class=\"inline\" href=\"#globe\" data-view=\"globe\">3D globe</a> show plates moving apart today.",
+  cM1:"<b>The number of continents is a convention.</b> Seven in Quebec, six in France, five on the Olympic flag: the land is the same, only the division changes.",
+  cM2:"<b>Antarctica is a continent, the Arctic is not.</b> At the South Pole, an ice sheet covers land. At the North Pole there is only sea ice, floating on the Arctic Ocean.",
+  cM3:"<b>Greenland is an island, not a continent.</b> It is the largest island in the world. It is part of North America, even though it belongs to the Kingdom of Denmark.",
+  cFoot:"Continent boundaries: the most widespread convention (Ural Mountains and Ural River, Caspian Sea, crests of the Caucasus, Black Sea, Bosphorus and Dardanelles; Suez Canal; border between Panama and Colombia), applied to the countries of Natural Earth. Remote islands are assigned to the nearest continent or to that of their country. Areas rounded, islands included. Population in 2025, rounded, from the United Nations (World Population Prospects 2024)."
+};
+for(ek in EN_C) Site.EN[ek]=EN_C[ek];
 var D={
   noGL:["La 3D (WebGL) est indisponible ici. Vérifiez que l'accélération graphique du navigateur est activée, ou ouvrez la page dans un autre navigateur. La vue Saisons fonctionne sans.","3D (WebGL) is unavailable here. Check that the browser's graphics acceleration is turned on, or open the page in another browser. The Seasons view works without it."],
   mLight:["Images à 4 km par pixel, villes de plus de 5 000 habitants, sans relief. Moins de 10 Mo à charger.","Imagery at 4 km per pixel, towns over 5,000 inhabitants, no relief. Under 10 MB to load."],
@@ -179,7 +199,21 @@ var D={
   pDataLocal:["Données du {0} (copie livrée avec le site).","Data of {0} (copy shipped with the site)."],
   pDataRemote:["Données du {0} (mises à jour depuis le dépôt pib-mondial).","Data of {0} (updated from the pib-mondial repository)."],
   eq:["Équateur","Equator"], tc:["Tropique du Cancer","Tropic of Cancer"], tp:["Tropique du Capricorne","Tropic of Capricorn"],
-  ac:["Cercle arctique","Arctic Circle"], aa:["Cercle antarctique","Antarctic Circle"]
+  ac:["Cercle arctique","Arctic Circle"], aa:["Cercle antarctique","Antarctic Circle"],
+  cLoading:["Chargement de la carte des continents…","Loading the map of the continents…"],
+  cNoMap:["La carte des pays n'a pas pu être chargée. Elle sera demandée de nouveau au retour sur cette vue.","The country map could not be loaded. It will be requested again when you come back to this view."],
+  cLive1:["Survolez le globe, ou touchez-le, pour lire le nom du continent. Cliquez sur un continent, ou choisissez-le dans la liste, pour le mettre en valeur.","Hover over the globe, or touch it, to read the name of the continent. Click a continent, or pick it from the list, to highlight it."],
+  cLive2:["Choisissez un continent dans la liste, ou cliquez sur le globe.","Pick a continent from the list, or click the globe."],
+  cLive3:["La ligne blanche suit la limite habituelle entre l'Europe et l'Asie. Choisissez un lieu pour vous en approcher.","The white line follows the usual boundary between Europe and Asia. Pick a place to zoom in on it."],
+  cLive5:["Les côtes de l'Amérique du Sud et de l'Afrique s'emboîtent : la pointe du Brésil se loge dans le golfe de Guinée.","The coasts of South America and Africa fit together: the tip of Brazil tucks into the Gulf of Guinea."],
+  cModel7:["<b>Sept continents.</b> C'est le découpage appris au Québec, dans les pays de langue anglaise et en Chine.","<b>Seven continents.</b> This is the division taught in Quebec, in English-speaking countries and in China."],
+  cModel6:["<b>Six continents.</b> En France, en Espagne et dans une grande partie de l'Amérique latine, l'Amérique ne forme qu'un seul continent.","<b>Six continents.</b> In France, Spain and much of Latin America, America is a single continent."],
+  cModel5:["<b>Cinq continents.</b> Les cinq anneaux du drapeau olympique représentent les cinq continents habités. L'Antarctique, sans habitants permanents, n'est pas compté.","<b>Five continents.</b> The five rings of the Olympic flag stand for the five inhabited continents. Antarctica, which has no permanent inhabitants, is not counted."],
+  cModeleu:["<b>Six continents, autrement.</b> En Russie, l'Europe et l'Asie forment un seul continent, l'Eurasie, puisqu'aucun océan ne les sépare.","<b>Six continents, another way.</b> In Russia, Europe and Asia form a single continent, Eurasia, since no ocean separates them."],
+  cBtn7:["7 continents","7 continents"], cBtn6:["6 : une seule Amérique","6: one America"], cBtn5:["5 : les anneaux olympiques","5: the Olympic rings"], cBtneu:["6 : l'Eurasie","6: Eurasia"],
+  cCard:["<b>{0}</b> : {1} millions de km², {2}\u00a0% des terres. Environ {3} d'habitants.","<b>{0}</b>: {1} million km², {2}% of the land. About {3} people."],
+  cCardAnt:["<b>{0}</b> : {1} millions de km², {2}\u00a0% des terres. Aucun habitant permanent : seulement des scientifiques, environ 1\u00a0000 l'hiver et 5\u00a0000 l'été.","<b>{0}</b>: {1} million km², {2}% of the land. No permanent inhabitants: only scientists, about 1,000 in winter and 5,000 in summer."],
+  habBn:["{0} milliard","{0} billion"], habBns:["{0} milliards","{0} billion"], habMn:["{0} millions","{0} million"]
 };
 var MONTHS=[['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
             ['January','February','March','April','May','June','July','August','September','October','November','December']];
@@ -252,12 +286,13 @@ var mode='full', M=MODES.full;
 var PREF_KEY='terre-choix', SHOWN=['axis','equator','circles','grid','borders','names'];
 var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false,axis:false,tz:false,sun:false,ex:10,mode:'',sky:false,skyOld:false},
            pop:{ind:'pop',year:0,iso:''},
+           cont:{step:0,model:'7'},
            tz:{step:0,a:{lat:45.5,lon:-73.57,n:['Montréal','Montreal']},b:{lat:48.86,lon:2.35,n:['Paris','Paris']}},
            lesson:{step:0,day:null,speed:3,ecl:true,city:0,place:null,show:{axis:true,equator:true,circles:false,grid:false,borders:true,names:true}}};
 (function(){
   try{
     var d=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(!d) return;
-    ['globe','lesson','tz'].forEach(function(g){ if(d[g]) for(var k in prefs[g]) if(d[g][k]!==undefined&&typeof d[g][k]===typeof prefs[g][k]||(prefs[g][k]===null&&d[g][k]!==undefined)) prefs[g][k]=d[g][k]; });
+    ['globe','lesson','tz','cont'].forEach(function(g){ if(d[g]) for(var k in prefs[g]) if(d[g][k]!==undefined&&typeof d[g][k]===typeof prefs[g][k]||(prefs[g][k]===null&&d[g][k]!==undefined)) prefs[g][k]=d[g][k]; });
     var L=prefs.lesson; L.step=clamp(L.step|0,0,4); L.speed=clamp(L.speed|0,0,6);
     var S0={axis:true,equator:true,circles:false,grid:false,borders:true,names:true};
     if(!L.show||typeof L.show!=='object'||Array.isArray(L.show)) L.show=S0; else for(var sk in S0) if(typeof L.show[sk]!=='boolean') L.show[sk]=S0[sk];
@@ -266,6 +301,7 @@ var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false
     if(!(L.city>=0&&L.city<6)) L.city=L.place?-1:0;
     prefs.globe.ex=clamp(prefs.globe.ex|0,1,30);
     prefs.tz.step=clamp(prefs.tz.step|0,0,4);
+    prefs.cont.step=clamp(prefs.cont.step|0,0,4); if(!/^(7|6|5|eu)$/.test(prefs.cont.model)) prefs.cont.model='7';
     ['a','b'].forEach(function(k){var c=prefs.tz[k]; if(!(c&&typeof c.lat==='number'&&typeof c.lon==='number'&&c.n&&c.n.length===2)) prefs.tz[k]=k==='a'?{lat:45.5,lon:-73.57,n:['Montréal','Montreal']}:{lat:48.86,lon:2.35,n:['Paris','Paris']};});
     if(!MODES[prefs.globe.mode]) prefs.globe.mode='';
     if(d.pop){ if(/^(pop|growth|gdp|fert|life|co2|urban)$/.test(d.pop.ind)) prefs.pop.ind=d.pop.ind; if(typeof d.pop.year==='number') prefs.pop.year=d.pop.year|0; if(typeof d.pop.iso==='string'&&d.pop.iso.length<=3) prefs.pop.iso=d.pop.iso; }
@@ -274,6 +310,7 @@ var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false
 function savePrefs(){
   prefs.globe.mode=modeChosen?mode:''; if(!soft) prefs.globe.ex=opt.ex;
   if(pop.on){ prefs.pop.ind=pop.want||pop.ind; prefs.pop.year=pop.today?0:pop.year; prefs.pop.iso=pop.iso; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} return; }
+  if(cont.on){ prefs.cont.step=cont.step; prefs.cont.model=cont.model; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} return; }
   if(tz.on){ prefs.tz.step=tz.step; prefs.tz.a=tz.a; prefs.tz.b=tz.b; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} return; }
   var o=lesson.on?prefs.lesson.show:prefs.globe;
   SHOWN.forEach(function(k){o[k]=lesson.on&&lesson.auto[k]?false:opt[k];});      /* ce qu'une étape a allumé n'est pas un choix */
@@ -294,6 +331,7 @@ var dirty=true, inited=false, gl=null, glCtx=null, glGen=0, frameNo=0, lastT=0; 
 var eye=[0,0,0], fwd=[0,0,0], rgt=[0,0,0], upv=[0,0,0], eyeD=1, W=1, H=1, DPR=1, aspect=1, VP=new Float32Array(16), SVP=new Float32Array(16);
 var tz={on:false,step:0,a:null,b:null,note:-1,saved:null,n:1}, pins=[];       /* n : nombre de minuits UTC passés dans la leçon, pour qu'une date garde sa couleur */
 var pop={on:false,want:'',ind:'pop',year:0,iso:'',today:true,playing:false,acc:0,stop:0,step:-1,saved:null};
+var cont={on:false,step:0,model:'7',sel:0,place:-1,saved:null};       /* leçon « Continents » : étape, découpage, continent et lieu choisis */
 var hover=null, pin=null, measure={on:false,pts:[]}, fly=null, zoomTo=null, anchor=null, tourMsg=null;
 var msgEl=$('gMsg'), foot=document.querySelector('.gfoot');
 
@@ -770,11 +808,12 @@ function tzAt(lat,lon){       /* décalage UTC en heures de l'heure légale, ou 
   return v?(v-1)/4-12:null;
 }
 function zoneShow(){          /* quoi teinter : rien, les pays, les tranches théoriques ou les vrais fuseaux, et selon quelle palette */
+  if(cont.on) return contPx?{cont:true,pal:'cont'}:null;
   if(pop.on) return paysState===2&&popData?{pays:true,pal:'pop'}:null;
   if(tz.on) return tz.step===0?null:tz.step===1?{ideal:true,pal:'zones'}:{ideal:false,pal:tz.step===3?'pair':tz.step===4?'date':'zones'};
   return opt.tz?{ideal:false,pal:'zones'}:null;
 }
-function tzReady(zs){ if(zs.pays) return true; if(!tzState) loadTz(); return zs.ideal?!!(tzTexIdeal||soft):tzState===2; }
+function tzReady(zs){ if(zs.pays||zs.cont) return true; if(!tzState) loadTz(); return zs.ideal?!!(tzTexIdeal||soft):tzState===2; }
 var ZCOL=[[70,150,255],[255,190,70],[90,200,130],[235,110,110]], DCOL=[[70,150,255],[255,176,64],[240,96,170]];
 function dcol(sh){ return DCOL[((tz.n+sh)%3+3)%3]; }       /* couleur de la date UTC décalée de sh jours : la même avant et après minuit UTC */
 function palette(zs){         /* remplit pal ; renvoie une clé qui change quand la palette change */
@@ -782,9 +821,18 @@ function palette(zs){         /* remplit pal ; renvoie une clé qui change quand
   if(zs.pal==='pair'){ oa=tzAt(tz.a.lat,tz.a.lon); ob=tzAt(tz.b.lat,tz.b.lon); key+=oa+'/'+ob; }
   if(zs.pal==='date') key+=Math.floor(sunSt.hour*4)+'/'+tz.n;
   if(zs.pal==='pop') key+=pop.ind+pop.year+'/'+popVer;
+  if(zs.pal==='cont'){ var fade=Math.round(clamp((cam.range-0.05)/0.45,0.35,1)*10)/10; key+=cont.model+'/'+cont.sel+'/'+fade; }
   if(key===pal.key) return key;
   pal.key=key;
   for(i=0;i<1024;i++) pal[i]=0;
+  if(zs.pal==='cont'){         /* une couleur par continent du découpage choisi ; le continent choisi ressort, la mer reste nue.
+                                  De près, la teinte s'efface : la carte des pays n'a que 10 km par pixel. */
+    for(i=1;i<=7;i++){
+      var dk=MODELS[cont.model][i]; if(!dk) continue;
+      c=CONT[dk].c; pal[i*4]=c[0]; pal[i*4+1]=c[1]; pal[i*4+2]=c[2]; pal[i*4+3]=Math.round((cont.sel?(dk===cont.sel?185:40):150)*fade);
+    }
+    return key;
+  }
   if(zs.pal==='pop'){          /* une couleur par pays, selon sa valeur de l'année ; la mer est assombrie */
     pal[0]=8; pal[1]=12; pal[2]=28; pal[3]=120;
     for(i=0;i<paysList.length;i++){
@@ -882,7 +930,7 @@ function render(){
   var zs=zoneShow(), zOn=zs&&tzReady(zs)?1:0;
   gl.uniform1i(pTile.uTz,2); gl.uniform1i(pTile.uPal,3); gl.uniform1f(pTile.uTzOn,zOn);
   if(zOn){
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,zs.pays?paysTex:zs.ideal?tzTexIdeal:tzTexReal);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,zs.cont?contTex:zs.pays?paysTex:zs.ideal?tzTexIdeal:tzTexReal);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,palTex);
     var key=palette(zs); if(key!==palKey){ palKey=key; gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,pal); }
   }
@@ -988,7 +1036,7 @@ function renderSoft(fine){
   softEvict();
 
   var levels=[]; for(L=want;L>=0;L--) if(softGrid[L]) levels.push({g:softGrid[L],cols:meta[L].cols,rows:meta[L].rows,w:meta[L].w,h:meta[L].h});
-  var zs=zoneShow(), zArr=null, zW=0, zH=1; if(zs&&tzReady(zs)){ palette(zs); if(zs.pays){zArr=paysPx; zW=PW; zH=PH;} else if(zs.ideal){zArr=tzIdeal; zW=2048; zH=1;} else {zArr=tzPx; zW=TZW; zH=TZH;} }
+  var zs=zoneShow(), zArr=null, zW=0, zH=1; if(zs&&tzReady(zs)){ palette(zs); if(zs.cont){zArr=contPx; zW=PW; zH=PH;} else if(zs.pays){zArr=paysPx; zW=PW; zH=PH;} else if(zs.ideal){zArr=tzIdeal; zW=2048; zH=1;} else {zArr=tzPx; zW=TZW; zH=TZH;} }
   var nl=levels.length, sun=opt.sun, sp=sunPos(), sv=ll2v(sp.lat,sp.lon), sx=sv[0], sy=sv[1], sz=sv[2];
   var ex=eye[0], ey=eye[1], ez=eye[2], C=eyeD*eyeD-1, ta=TANV*aspect, INV2PI=1/TAU, INVPI=1/Math.PI, SPACE=0xff1b0c08;
   for(var y=0;y<h;y++){
@@ -1112,6 +1160,19 @@ function drawAxis(ctx){   /* l'axe dépasse des deux pôles ; une flèche courbe
     ctx.fillStyle='#fff'; ctx.strokeStyle='rgba(5,8,20,0.7)'; ctx.lineWidth=1; ctx.fill(); ctx.stroke(); }
   ctx.restore();
 }
+function drawLine(ctx,pts,ex){       /* une ligne posée sur le relief, en arcs de grand cercle entre des points [latitude, longitude] */
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath();
+  var pen=false;
+  for(var i=0;i+1<pts.length;i++){
+    arcPts(ll2v(pts[i][0],pts[i][1]),ll2v(pts[i+1][0],pts[i+1][1]),10).forEach(function(v,k){
+      if(k===0&&i>0) return;
+      var g=v2ll(v), q=project(v,Math.max(0,elevAt(g.lat,g.lon))*ex);
+      if(!q){pen=false; return;} if(pen) ctx.lineTo(q[0],q[1]); else ctx.moveTo(q[0],q[1]); pen=true;
+    });
+  }
+  ctx.lineWidth=5; ctx.strokeStyle='rgba(5,8,20,0.7)'; ctx.stroke(); ctx.lineWidth=2.2; ctx.strokeStyle='#fff'; ctx.stroke();
+  ctx.restore();
+}
 function drawOverlay(){
   var ctx=lctx; ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
   footH=(foot.offsetHeight||30)+2;
@@ -1148,6 +1209,7 @@ function drawOverlay(){
       ctx.beginPath(); ctx.arc(q[0],q[1],4.5,0,TAU); ctx.fillStyle='#ffd24a'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#151a2d'; ctx.stroke(); });
     ctx.restore();
   }
+  if(cont.on&&cont.step===2) drawLine(ctx,EA_LINE,ex);
   /* repère du lieu choisi : toujours affiché, il passe avant les autres étiquettes */
   if(pin){
     p=project(pin.v,hOf(pin));
@@ -1205,7 +1267,7 @@ function drawOverlay(){
       } else if(label(p,txt,font,color,'center',0,0)) count++;
     }
   }
-  if(rng>=2.4) run(conts,'600 13px '+FONT,'rgba(255,255,255,0.96)',null,true);
+  if(rng>=2.4) run(cont.on?contLabels():conts,'600 13px '+FONT,'rgba(255,255,255,0.96)',null,true);
   if(rng>=0.9) run(oceans,'italic 500 13px '+FONT,'rgba(178,210,255,0.95)');
   if(places){
     var cmax=3.05-Math.log2(rng), tmax=Math.round(1.5-3*Math.log2(rng));
@@ -1499,6 +1561,7 @@ function updateHud(){
   else{
     setText('gCoord',coordStr(g.lat,g.lon));
     if(tz.on){}
+    else if(cont.on){ var ck=P||!hover?contAt(g.lat,g.lon):0, cp=ck?paysAt(g.lat,g.lon):-1, cn=ck?(MODELS[cont.model][ck]?contName(MODELS[cont.model][ck]):CONT[ck].n[li]):'', pn=cp>=0?paysList[cp][1+li]:''; setText('gElev',cn+(pn&&pn!==cn?' · '+pn:'')); }
     else if(pop.on){ var hc=P||!hover?paysAt(g.lat,g.lon):-1, hv=hc>=0&&popData?valAt(paysList[hc][0],pop.ind,pop.year):null; setText('gElev',hc<0?'':paysList[hc][1+li]+(hv===null?'':' · '+valStr(pop.ind,hv))); }
     else if(!M.elev) setText('gElev','');
     else if(elev){var e=elevAt(g.lat,g.lon); setText('gElev',e>=0?tf('elev',nf(Math.round(e/10)*10,0)):tf('depth',nf(Math.round(-e/10)*10,0)));}
@@ -1598,6 +1661,7 @@ function endPtr(ev){
       else if(now-lastClick<350){ zoomBy(0.45,p.x,p.y); now=0; }
       else if(sky.on) skyTap(p.x,p.y);
       else if(pop.on) popTap(p.x,p.y);
+      else if(cont.on){ contTap(p.x,p.y); if(ev.pointerType!=='mouse'){ hover=p; dirty=true; } }       /* au doigt, l'appui désigne aussi le point lu dans la barre */
       else if(tz.on&&ev.pointerType!=='mouse'){ hover=p; dirty=true; }       /* écran tactile : l'appui tient lieu de survol */
       lastClick=now;
     }
@@ -2060,8 +2124,8 @@ function loadPays(){
     paysList=res[0]; paysIdx={};
     paysList.forEach(function(r,k){ if(paysIdx[r[0]]===undefined||r[5]>paysList[paysIdx[r[0]]][5]) paysIdx[r[0]]=k; });
     PW=w; PH=h; paysPx=a; if(gl) paysTex=lumTex(a,w,h);
-    paysState=2; pal.key=''; fillCountries(); renderP(); hud={}; dirty=true;
-  }).catch(function(){paysState=0;});
+    paysState=2; pal.key=''; if(cont.on) ensureCont(); fillCountries(); renderP(); hud={}; dirty=true;
+  }).catch(function(){ paysState=0; paysFails++; if(cont.on) renderC(); });
 }
 function dateLong(dt){ return li?MONTHS[1][dt.getMonth()]+' '+dt.getDate()+', '+dt.getFullYear():dt.getDate()+(dt.getDate()>1?'':'er')+' '+MONTHS[0][dt.getMonth()]+' '+dt.getFullYear(); }
 function fixYear(){ if(!popData) return; var m=popMeta(); pop.year=pop.today?curYear():clamp(pop.year,m.debut,m.fin); }
@@ -2224,6 +2288,191 @@ function enterPop(){
 function leavePop(){
   var sv=pop.saved; savePrefs();
   pop.on=false; pop.playing=false; pins=[];
+  $('gSlot').appendChild(stage);
+  SHOWN.forEach(function(k){setOpt(k,prefs.globe[k]);}); setOpt('sun',prefs.globe.sun); setOpt('tz',prefs.globe.tz);
+  if(sv){ cam.lat=sv.cam.lat; cam.lon=sv.cam.lon; cam.range=sv.cam.range; cam.heading=sv.cam.heading; cam.tilt=sv.cam.tilt; pin=sv.pin; }
+  stopMotion(); hud={}; syncSun(); dirty=true;
+}
+
+/* ---------- leçon « Continents » ----------
+   La carte des continents est tirée de data/pays.png : chaque pays reçoit son continent, et quelques-uns sont coupés
+   selon la position du pixel. La limite entre l'Europe et l'Asie coupe la Russie et le Kazakhstan (monts et fleuve
+   Oural), le Bosphore et les Dardanelles coupent la Turquie, le canal de Suez coupe l'Égypte ; les terres lointaines
+   de la France, des Pays-Bas, de l'Espagne, du Portugal, des États-Unis, du Chili et de l'Indonésie vont au continent
+   où elles se trouvent. Les continents sont numérotés du plus grand au plus petit ; superficies en millions de km²,
+   habitants en 2025 (Nations unies, arrondis), lab : place du nom, v : vue [latitude, longitude, distance]. */
+var CONT=[null,
+  {n:['Asie','Asia'],km:44.6,hab:4.8e9,c:[255,176,59],lab:[47,90],v:[35,95,1.9]},
+  {n:['Afrique','Africa'],km:30.4,hab:1.5e9,c:[235,94,85],lab:[8,22],v:[2,18,1.7]},
+  {n:['Amérique du Nord','North America'],km:24.7,hab:6.1e8,c:[240,220,70],lab:[47,-102],v:[45,-98,1.8]},
+  {n:['Amérique du Sud','South America'],km:17.8,hab:4.4e8,c:[80,200,120],lab:[-12,-58],v:[-20,-60,1.6]},
+  {n:['Antarctique','Antarctica'],km:14.2,hab:0,c:[140,225,250],lab:[-82,60],v:[-85,30,2.0]},
+  {n:['Europe','Europe'],km:10.2,hab:7.5e8,c:[180,120,240],lab:[50,16],v:[52,18,1.1]},
+  {n:['Océanie','Oceania'],km:8.5,hab:4.6e7,c:[255,120,200],lab:[-24,134],v:[-20,150,1.6]}];
+var LAND=CONT.reduce(function(s,c){return c?s+c.km:s;},0);
+/* Les découpages : pour chaque continent ci-dessus, celui dont il prend la couleur (0 : pas compté). */
+var MODELS={'7':[0,1,2,3,4,5,6,7],'6':[0,1,2,3,3,5,6,7],'5':[0,1,2,3,3,0,6,7],'eu':[0,1,2,3,4,5,1,7]};
+var MERGED={3:{n:['Amérique','America'],lab:[12,-86],v:[8,-80,2.6]},1:{n:['Eurasie','Eurasia'],lab:[55,70],v:[48,65,2.6]}};
+var CONT_ISO=['',
+  'AFG ARE ARM AZE BGD BHR BRN BTN CHN CYP GEO HKG IDN IND IOT IRN IRQ ISR JOR JPN KAZ KGZ KHM KOR KWT LAO LBN LKA MAC MDV MMR MNG MYS NPL OMN PAK PHL PRK PSE QAT RUS SAU SGP SYR THA TJK TKM TLS TUR TWN UZB VNM YEM',
+  'AGO ATF BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI DZA EGY ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LBY LSO MAR MDG MLI MOZ MRT MUS MWI NAM NER NGA RWA SDN SEN SHN SLE SOM SSD STP SWZ SYC TCD TGO TUN TZA UGA ZAF ZMB ZWE',
+  'ABW AIA ATG BHS BLM BLZ BMU BRB CAN CRI CUB CUW CYM DMA DOM GRD GRL GTM HND HTI JAM KNA LCA MAF MEX MSR NIC PAN PRI SLV SPM SXM TCA TTO USA VCT VGB VIR',
+  'ARG BOL BRA CHL COL ECU FLK GUY PER PRY SGS SUR URY VEN',
+  'ATA',
+  'ALA ALB AND AUT BEL BGR BIH BLR CHE CZE DEU DNK ESP EST FIN FRA FRO GBR GGY GRC HRV HUN IMN IRL ISL ITA JEY LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU SMR SRB SVK SVN SWE UKR VAT XKX',
+  'ASM AUS COK FJI FSM GUM HMD KIR MHL MNP NCL NFK NIU NRU NZL PCN PLW PNG PYF SLB TON TUV VUT WLF WSM'];
+var CONT_OF={};
+CONT_ISO.forEach(function(s,k){ if(s) s.split(' ').forEach(function(c){CONT_OF[c]=k;}); });
+/* Polygones [latitude, longitude]. EUR_RU : la Russie et le Kazakhstan d'Europe, à l'ouest des monts Oural et au nord
+   du fleuve Oural. THRACE : la Turquie d'Europe, au nord-ouest des Dardanelles, de la mer de Marmara et du Bosphore.
+   SINAI : l'Égypte d'Asie, à l'est du canal de Suez et du golfe de Suez. */
+var EUR_RU=[[90,75],[77.5,71],[72,66],[68.5,66.2],[67,65],[65,60.1],[63.5,59.3],[61.5,59.3],[59.6,59.1],[56.8,60.1],[55.2,59.7],[54.4,59.4],
+  [53.4,59.05],[52,58.8],[51.2,58.6],[51.75,55.1],[51.5,53.4],[51.2,51.4],[49.5,51.6],[48.5,51.8],[47.1,51.9],[46.8,51.9],[40,51.9],[40,10],[90,10]];
+var THRACE=[[42.6,25.5],[40.5,25.5],[39.9,26.1],[40.45,26.75],[40.75,27.5],[40.85,28.5],[41,29],[41.22,29.13],[42.6,29.13]];
+var SINAI=[[31.4,32.3],[30.6,32.32],[30.25,32.45],[29.95,32.56],[29,32.88],[28.3,33.35],[27.65,34.05],[27.6,34.4],[29.6,35.2],[31.6,34.5]];
+function inPoly(P,la,lo){
+  var c=false;
+  for(var i=0,j=P.length-1;i<P.length;j=i++){ var a=P[i], b=P[j]; if((a[0]>la)!==(b[0]>la)&&lo<(b[1]-a[1])*(la-a[0])/(b[0]-a[0])+a[1]) c=!c; }
+  return c;
+}
+var CONT_RULE={
+  RUS:function(la,lo){ return lo>10&&lo<80&&inPoly(EUR_RU,la,lo)?6:1; },
+  KAZ:function(la,lo){ return la>46.6&&inPoly(EUR_RU,la,lo)?6:1; },
+  TUR:function(la,lo){ return inPoly(THRACE,la,lo)?6:1; },
+  EGY:function(la,lo){ return inPoly(SINAI,la,lo)?1:2; },
+  FRA:function(la,lo){ return lo<-30?(la<9?4:3):lo>30?2:6; },         /* Guyane ; Antilles ; La Réunion et Mayotte */
+  NLD:function(la,lo){ return lo<-30?3:6; },                           /* Bonaire, Saint-Eustache et Saba */
+  ESP:function(la){ return la<35.95?2:6; },                             /* Canaries, Ceuta et Melilla */
+  PRT:function(la){ return la<34?2:6; },                                /* Madère */
+  USA:function(la,lo){ return lo<-140&&la<30||lo>0&&la<50?7:3; },       /* Hawaï et les îles du Pacifique */
+  CHL:function(la,lo){ return lo<-100?7:4; },                           /* île de Pâques */
+  IDN:function(la,lo){ return lo>130.9?7:1; }                           /* moitié ouest de la Nouvelle-Guinée */
+};
+/* La limite entre l'Europe et l'Asie, tracée à l'étape 3 : de la mer de Kara aux Dardanelles, par l'Oural, la mer
+   Caspienne, les crêtes du Caucase, la mer Noire, le Bosphore et la mer de Marmara. */
+var EA_LINE=[[68.5,66.2],[67,65],[65,60.1],[63.5,59.3],[61.5,59.3],[59.6,59.1],[56.8,60.1],[55.2,59.7],[54.4,59.4],[53.4,59.05],[52,58.8],
+  [51.2,58.6],[51.75,55.1],[51.5,53.4],[51.2,51.4],[49.5,51.6],[48.5,51.8],[47.1,51.9],[46.8,51.9],[41.5,49.1],[41.22,47.86],[41.7,46.6],
+  [42.58,45.32],[42.7,44.52],[43,43.6],[43.35,42.44],[43.55,41.2],[43.95,39.9],[44.4,38.7],[44.85,37.4],[41.22,29.13],[41,29],[40.85,28.5],
+  [40.75,27.5],[40.45,26.75],[39.95,26.15]];
+/* Lieux de l'étape 3 : [nom fr, nom en, latitude, longitude, distance, phrase fr, phrase en] */
+var CPLACES=[
+  ["Oural","Urals",59,60,1.1,"Les monts Oural, puis le fleuve Oural, séparent la Russie d'Europe de la Russie d'Asie. Plus des trois quarts des Russes vivent du côté européen.","The Ural Mountains, then the Ural River, separate European Russia from Asian Russia. More than three quarters of Russians live on the European side."],
+  ["Caucase","Caucasus",42.6,44.5,0.5,"Plus au sud, la limite traverse la mer Caspienne, puis suit les crêtes du Caucase. La Géorgie, l'Arménie et l'Azerbaïdjan sont rangés ici en Asie, mais on les compte parfois en Europe.","Further south, the boundary crosses the Caspian Sea, then follows the crests of the Caucasus. Georgia, Armenia and Azerbaijan are placed in Asia here, but they are sometimes counted in Europe."],
+  ["Bosphore","Bosphorus",41.08,29.03,0.18,"À Istanbul, le détroit du Bosphore coupe la ville en deux : une rive en Europe, l'autre en Asie. Moins d'un kilomètre sépare les deux continents à l'endroit le plus étroit.","In Istanbul, the Bosphorus strait cuts the city in two: one shore in Europe, the other in Asia. Less than a kilometre separates the two continents at the narrowest point."],
+  ["Suez","Suez",30.3,32.5,0.3,"L'isthme de Suez, en Égypte, relie l'Afrique à l'Asie. Le canal de Suez le traverse depuis 1869 : à l'est, la péninsule du Sinaï est en Asie.","The Isthmus of Suez, in Egypt, joins Africa to Asia. The Suez Canal has crossed it since 1869: to the east, the Sinai Peninsula is in Asia."],
+  ["Panama","Panama",8.6,-79,0.35,"L'isthme de Panama relie l'Amérique du Nord à l'Amérique du Sud. Le canal de Panama le traverse depuis 1914. La limite entre les deux continents suit la frontière entre le Panama et la Colombie.","The Isthmus of Panama joins North America to South America. The Panama Canal has crossed it since 1914. The boundary between the two continents follows the border between Panama and Colombia."]];
+var contPx=null, contTex=null, paysFails=0, contLab={}, cKeyFor='', cChipsFor=-1, cLiveTxt='';
+function buildCont(){          /* un octet par pixel de data/pays.png : 0 pour la mer, sinon le numéro du continent */
+  var n=paysList.length, base=new Uint8Array(n+2), rule=new Array(n+2), a=new Uint8Array(PW*PH), x, y, k, o, la;
+  for(k=0;k<n;k++){ base[k+1]=CONT_OF[paysList[k][0]]||0; rule[k+1]=CONT_RULE[paysList[k][0]]||null; }
+  for(y=0;y<PH;y++){
+    la=90-(y+0.5)/PH*180; o=y*PW;
+    for(x=0;x<PW;x++){ k=paysPx[o+x]; if(k&&k<=n) a[o+x]=rule[k]?rule[k](la,(x+0.5)/PW*360-180):base[k]; }
+  }
+  return a;
+}
+function ensureCont(){
+  if(contPx||paysState!==2) return;
+  contPx=buildCont(); if(gl) contTex=lumTex(contPx,PW,PH);
+  pal.key=''; renderC(); hud={}; dirty=true;
+}
+function contAt(lat,lon){      /* numéro du continent en ce point, 0 en mer ou tant que la carte n'est pas prête */
+  if(!contPx) return 0;
+  var x=Math.min(PW-1,Math.max(0,((lon+180)/360*PW)|0)), y=Math.min(PH-1,Math.max(0,((90-lat)/180*PH)|0));
+  return contPx[y*PW+x];
+}
+function contParts(dk){ var m=MODELS[cont.model], r=[]; for(var i=1;i<=7;i++) if(m[i]===dk) r.push(i); return r; }
+function contOne(dk){ return contParts(dk).length>1?MERGED[dk]:CONT[dk]; }      /* nom, place du nom et vue d'un continent du découpage */
+function contName(dk){ return contOne(dk).n[li]; }
+function contSum(dk,f){ return contParts(dk).reduce(function(s,i){return s+CONT[i][f];},0); }
+function habStr(x){ return x>=1e9?tf(x>=2e9?'habBns':'habBn',nf(Math.round(x/1e8)/10,1)):tf('habMn',nf(Math.round(x/1e6),0)); }
+function contLive(){
+  if(!contPx) return t(paysFails&&!paysState?'cNoMap':'cLoading');
+  if(cont.sel){ var km=contSum(cont.sel,'km'); return tf(cont.sel===5?'cCardAnt':'cCard',esc(contName(cont.sel)),nf(km,1),nf(Math.round(km/LAND*100),0),habStr(contSum(cont.sel,'hab'))); }
+  if(cont.step===2) return cont.place>=0?esc(CPLACES[cont.place][5+li]):t('cLive3');
+  if(cont.step===3) return t('cModel'+cont.model);
+  return t(cont.step===4?'cLive5':cont.step===1?'cLive2':'cLive1');
+}
+function contLabels(){         /* les noms écrits sur le globe, un par continent du découpage */
+  if(contLab[cont.model]) return contLab[cont.model];
+  var m=MODELS[cont.model], seen={}, out=[];
+  for(var i=1;i<=7;i++){ var dk=m[i]; if(!dk||seen[dk]) continue; seen[dk]=1; var o=contOne(dk); out.push({n:o.n,lat:o.lab[0],lon:o.lab[1],v:ll2v(o.lab[0],o.lab[1]),type:4}); }
+  return contLab[cont.model]=out;
+}
+function renderC(){
+  var m=MODELS[cont.model], seen={}, html='', i, dk;
+  if(cKeyFor!==cont.model+li){        /* la légende change avec le découpage : un bouton par continent */
+    cKeyFor=cont.model+li;
+    for(i=1;i<=7;i++){ dk=m[i]; if(!dk||seen[dk]) continue; seen[dk]=1;
+      html+='<button type="button" data-c="'+dk+'"><i style="background:rgb('+CONT[dk].c.join(',')+')"></i>'+esc(contName(dk))+'</button>'; }
+    $('cKey').innerHTML=html;
+  }
+  if(cChipsFor!==li){
+    cChipsFor=li;
+    $('cPlaces').innerHTML=CPLACES.map(function(c,k){return '<button type="button" data-place="'+k+'">'+c[li]+'</button>';}).join('');
+    $('cModels').innerHTML=['7','6','5','eu'].map(function(k){return '<button type="button" data-model="'+k+'">'+t('cBtn'+k)+'</button>';}).join('');
+  }
+  document.querySelectorAll('#cKey button').forEach(function(b){ b.setAttribute('aria-pressed',String(+b.getAttribute('data-c')===cont.sel)); });
+  document.querySelectorAll('#cPlaces button').forEach(function(b){ b.setAttribute('aria-pressed',String(cont.step===2&&+b.getAttribute('data-place')===cont.place)); });
+  document.querySelectorAll('#cModels button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-model')===cont.model)); });
+  document.querySelectorAll('#cSteps li').forEach(function(el){
+    var on=+el.getAttribute('data-step')===cont.step; el.classList.toggle('on',on);
+    if(on) el.setAttribute('aria-current','step'); else el.removeAttribute('aria-current');
+  });
+  var txt=contLive(); if(txt!==cLiveTxt){ cLiveTxt=txt; $('cLive').innerHTML=txt; }
+}
+function contView(v,how){
+  if(how==='fly') flyTo({lat:v[0],lon:v[1],range:v[2]});
+  else{ stopMotion(); cam.lat=v[0]; cam.lon=v[1]; cam.range=v[2]; cam.heading=0; cam.tilt=0; }
+}
+/* how : 'set' place la caméra d'un coup, 'fly' l'y amène, 'keep' la laisse où elle est */
+function applyCont(i,how){
+  cont.step=i; cont.place=-1; cont.sel=i===1?1:0;
+  if(i!==3) cont.model='7';
+  if(measure.on) setMeasure(false); tourMsg=null; showMsg(''); pin=null;
+  resize(); var home=homeRange();
+  if(how!=='keep') contView(i===1?CONT[1].v:i===2?[49,45,1.7]:i===3?[20,-25,home]:i===4?[-5,-20,home]:[20,10,home],how);
+  renderC(); hud={}; dirty=true; savePrefs();
+}
+function contSel(dk,fly){
+  cont.sel=dk; if(dk&&fly) contView(contOne(dk).v,'fly');
+  renderC(); hud={}; dirty=true;
+}
+function contTap(x,y){           /* un clic sur le globe choisit le continent ; en mer, plus aucun */
+  var P=pick(x,y), g=P?v2ll(P):null, k=g?contAt(g.lat,g.lon):0;
+  contSel(k?MODELS[cont.model][k]:0,false);
+}
+$('cKey').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-c]'); if(!b) return;
+  var dk=+b.getAttribute('data-c'); contSel(cont.sel===dk?0:dk,cont.sel!==dk);
+});
+$('cSteps').addEventListener('click',function(ev){
+  var li0=ev.target.closest('li[data-step]'), b=ev.target.closest('button'); if(!li0||!b) return;
+  if(b.hasAttribute('data-place')){
+    var c=CPLACES[+b.getAttribute('data-place')];
+    if(cont.step!==2) applyCont(2,'keep');
+    cont.place=+b.getAttribute('data-place'); cont.sel=0; contView([c[2],c[3],c[4]],'fly'); renderC(); dirty=true;
+  } else if(b.hasAttribute('data-model')){
+    if(cont.step!==3) applyCont(3,'keep');
+    cont.model=b.getAttribute('data-model'); cont.sel=0; renderC(); hud={}; dirty=true; savePrefs();
+  } else applyCont(+li0.getAttribute('data-step'),'fly');
+  var r=stage.getBoundingClientRect(); if(r.bottom<120||r.top>window.innerHeight-120) stage.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+});
+function enterCont(){
+  var st=prefs.cont.step, md=prefs.cont.model;
+  savePrefs();
+  $('cStage').appendChild(stage);
+  cont.saved={cam:{lat:cam.lat,lon:cam.lon,range:cam.range,heading:cam.heading,tilt:cam.tilt},pin:pin};
+  cont.on=true;
+  $('gPanel').hidden=true; $('gLayers').setAttribute('aria-expanded','false');
+  stopMotion(); sunSt.playing=false;
+  setOpt('sun',false); ['grid','equator','circles','axis'].forEach(function(k){setOpt(k,false);}); setOpt('borders',true); setOpt('names',true);
+  loadPays(); ensureCont();
+  applyCont(st,'set'); if(st===3){ cont.model=md; renderC(); savePrefs(); }
+}
+function leaveCont(){
+  var sv=cont.saved; savePrefs();
+  cont.on=false; cont.sel=0;
   $('gSlot').appendChild(stage);
   SHOWN.forEach(function(k){setOpt(k,prefs.globe[k]);}); setOpt('sun',prefs.globe.sun); setOpt('tz',prefs.globe.tz);
   if(sv){ cam.lat=sv.cam.lat; cam.lon=sv.cam.lon; cam.range=sv.cam.range; cam.heading=sv.cam.heading; cam.tilt=sv.cam.tilt; pin=sv.pin; }
@@ -2398,7 +2647,7 @@ document.querySelectorAll('#gOrient button').forEach(function(b){ b.setAttribute
 Site.onLang(function(l){
   li=l==='en'?1:0; hud={}; widths.clear();
   $('pHover').textContent='';
-  renderTours(); syncSun(); renderJ(); renderF(); showMode(); fillCountries(); renderP();
+  renderTours(); syncSun(); renderJ(); renderF(); showMode(); fillCountries(); renderP(); renderC();
   if(pin&&pin.src){ if(qIn.value===pin.src.n[1-li]) qIn.value=pin.src.n[li]; pin.n=pin.src.n[li]; }
   if(measure.on) measureMsg(); else if(tourMsg) showMsg(tourMsg[7+li]);
   else if(msgKey){ var mb=busyMsg; showKey(msgKey,msgEl.classList.contains('bad')); busyMsg=mb; }
@@ -2408,16 +2657,18 @@ Site.onLang(function(l){
 });
 Site.onView(function(v){
   if(v!=='globe'&&sky.on) setSky(false,true);       /* les leçons montrent la Terre ; le choix est retrouvé au retour */
-  var here=v==='globe'||v==='jour'||v==='fuseaux'||v==='population';
+  var here=v==='globe'||v==='continents'||v==='jour'||v==='fuseaux'||v==='population';
   if(here&&!inited) init();
   if(v==='globe'&&prefs.globe.sky&&!sky.on) setSky(true,true);
   if(v==='globe') skyFromHash();
   if(v!=='jour'&&lesson.on) leaveLesson();
   if(v!=='fuseaux'&&tz.on) leaveTz();
   if(v!=='population'&&pop.on) leavePop();
+  if(v!=='continents'&&cont.on) leaveCont();
   if(v==='jour'&&!lesson.on) enterLesson();
   if(v==='fuseaux'&&!tz.on) enterTz();
   if(v==='population'&&!pop.on) enterPop();
+  if(v==='continents'&&!cont.on) enterCont();
   if(here){ hud={}; dirty=true; }
 });
 
@@ -2455,7 +2706,7 @@ function glLost(){
   tiles.clear(); usedBytes=0; ibos={};
   for(var k in lineSets){ lineSets[k].vao=lineSets[k].vbo=null; }
   sky.vao=sky.vbo=null;
-  nightTex=tzTexReal=tzTexIdeal=paysTex=palTex=null; palKey=''; pal.key='';
+  nightTex=tzTexReal=tzTexIdeal=paysTex=contTex=palTex=null; palKey=''; pal.key='';
   showKey('lost',true);
 }
 function glBack(){
@@ -2466,6 +2717,7 @@ function glBack(){
   if(tzState) tzTexIdeal=lumTex(tzIdeal,2048,1);
   if(tzPx) tzTexReal=lumTex(tzPx,TZW,TZH);
   if(paysPx) paysTex=lumTex(paysPx,PW,PH);
+  if(contPx) contTex=lumTex(contPx,PW,PH);
   loadNight();
   showKey('loading'); busyMsg=true; stage.setAttribute('aria-busy','true'); hud={}; dirty=true;
 }
@@ -2508,7 +2760,7 @@ function init(){
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(0.1,(now-lastT)/1000); lastT=now;
-  if(!(gl||soft)||(Site.view!=='globe'&&Site.view!=='jour'&&Site.view!=='fuseaux'&&Site.view!=='population')) return;
+  if(!(gl||soft)||(Site.view!=='globe'&&Site.view!=='continents'&&Site.view!=='jour'&&Site.view!=='fuseaux'&&Site.view!=='population')) return;
   step(dt);
   if(resize()) dirty=true;
   if(!dirty){
@@ -2521,6 +2773,7 @@ function frame(now){
   drawOverlay(); updateHud();
 }
 window.EarthGlobe={cam:cam,opt:opt,flyTo:flyTo,redraw:function(){dirty=true;},
+  continent:function(lat,lon){return contAt(lat,lon);},
   sky:function(){return {on:sky.on,old:sky.old,state:sky.state,sel:sky.sel?sky.sel.a:null};},
   skyPixel:function(a){var o=sky.by[a]; return o?project(skyV(o.ra,o.dec),0):null;},
   stats:function(){return {soft:soft,tiles:soft?softTiles.size:tiles.size,loading:loading+softLoading,mb:Math.round((usedBytes+softBytes)/1048576),level:gl||soft?wantedLevel():-1,cost:Math.round(softCost)};}};

@@ -2,9 +2,10 @@
 
 An interactive teaching site about the Earth, in French and English, meant as classroom support. It is a single page and depends on no outside service: the imagery, the relief, the places and the typefaces are all in the repository.
 
-Five views:
+Six views:
 
 - **3D Globe**: a globe to explore in the manner of Google Earth. Satellite imagery down to 1 km per pixel, 3D relief, borders, place names, search across 484,000 places, distance measurement, day and night at any date and time, twelve places with a short commentary. A star button turns it into a celestial globe: the 88 constellations with their figures and official boundaries, stars to magnitude 5.5, the celestial equator, the ecliptic and the Sun on the chosen date. The figures face the way they do in the sky, or, as an option, the way old celestial globes showed them, mirror-reversed. A click on a constellation gives its name, area and the month when it is highest in the evening. The address `#globe-fr-ciel` (or `#globe-en-sky`) opens the celestial globe directly, and `#globe-fr-ciel-ori` also centres it on a constellation, given by its IAU abbreviation.
+- **Continents**: a five-step lesson that colours the seven continents on the globe: their sizes, with area and population; where a continent ends (the Europe–Asia boundary from the Urals to the Bosphorus, drawn on the globe, and the isthmuses of Suez and Panama); how many continents there are depending on the country (seven, six with a single America, five on the Olympic flag, or six with Eurasia); and continental drift. The continent of each point is derived in the page from the country map, with the countries that span two continents cut along the usual boundaries.
 - **Day and night**: a five-step lesson that drives the globe to explain why there is day, then night. Rotation axis with an adjustable tilt (0 to 90°), a city to follow with its day length, adjustable date and speed.
 - **Time zones**: a five-step lesson on why the time differs from one country to another. Theoretical 15° zones, real zones coloured on the globe, the time difference between two cities, the International Date Line.
 - **Population**: every country coloured on the globe from 1950 to 2050, by population, population growth or GDP per capita, with the path of each country and an 80% range for the projected years. Four more indicators, observed only, run from 1950 to the latest year available: children per woman, life expectancy, CO₂ emissions per capita and urban population. Four steps explain the growth of the world population, its unevenness, why a projection comes with a range, and GDP per capita.
@@ -57,7 +58,7 @@ python3 tools/update_indicators.py --out /var/www/example/earth
 | Path | Contents |
 |---|---|
 | `index.html` | The page: navigation, the views, styles, Seasons view |
-| `globe.js` | The globe, the "Day and night" and "Time zones" lessons, the Population view |
+| `globe.js` | The globe, the "Continents", "Day and night" and "Time zones" lessons, the Population view |
 | `tiles/` | Daytime imagery at four levels of detail, night lights |
 | `fonts/` | The two typefaces of the page and their licenses |
 | `data/` | Relief, coastlines and borders, places, time zones, country map, population and GDP, other indicators, the sky (`sky.json`) |
@@ -81,7 +82,7 @@ The tests need Python 3.8 or later and nothing else to install. They take about 
 
 - `tests/test_donnees.py`: the files shipped with the site. Shape of the data, tiles announced by `tiles/levels.json`, files the page refers to, nothing loaded from another site.
 - `tests/test_outils.py`: the scripts in `tools/`, run in temporary folders against fake sources. They touch neither the repository nor the network.
-- `tests/test_page.py`: the page itself in a headless Chrome. Loading, the five views in both languages, the celestial globe, search, playback, saved choices, network failures and recovery, narrow and touch screens, loss of the 3D context, a browser without WebGL. Any exception, console error or missing file fails the test that caused it.
+- `tests/test_page.py`: the page itself in a headless Chrome. Loading, the six views in both languages, the celestial globe, search, playback, saved choices, network failures and recovery, narrow and touch screens, loss of the 3D context, a browser without WebGL. Any exception, console error or missing file fails the test that caused it.
 
 The page tests look for Chrome in the `CHROME` environment variable, then in the Playwright cache, then under its usual command names (`chromium`, `google-chrome`…). Without a browser they are skipped and the run says so. They run on Linux and macOS (on Windows, under WSL).
 
