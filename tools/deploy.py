@@ -3,7 +3,7 @@
 
     python3 tools/deploy.py <dossier> [--no-wrap] [--back-url URL --back-fr TEXTE --back-en TEXTE] [--sky-url URL]
 
-Le dossier reçoit la page complète (index.html avec l'enveloppe que la publication en artefact ajoute d'habitude),
+Le dossier reçoit la page complète (index.html avec l'enveloppe que le fichier du dépôt laisse de côté, comme serve.py),
 globe.js, data/, tiles/, fonts/ et LICENSE. Seuls les fichiers qui ont changé sont réécrits, chacun d'un seul coup :
 le site reste utilisable pendant la mise à jour. Rien n'est supprimé dans le dossier.
 

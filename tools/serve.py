@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Sert le site en local comme le fait l'artefact publié.
+"""Sert le site en local, tel qu'il s'affiche une fois installé par tools/deploy.py.
 
     python3 tools/serve.py [port]        (8000 par défaut), puis ouvrir http://localhost:8000/
 
-À la publication, index.html est enveloppé dans une page complète (doctype, balise viewport, petite remise à zéro
-des styles). Le fichier du dépôt ne contient pas cette enveloppe : il doit rester tel quel pour être publié. Ce serveur
-l'ajoute à la volée, pour que la page locale s'affiche exactement comme la page publiée. Les autres fichiers
+index.html est servi dans une page complète (doctype, balise viewport, petite remise à zéro des styles). Le fichier
+du dépôt ne contient pas cette enveloppe : celui qui sert la page l'ajoute. Ce serveur l'ajoute à la volée, comme
+tools/deploy.py à l'installation, pour que la page locale s'affiche exactement comme la page installée. Les autres fichiers
 (globe.js, data/, tiles/) sont servis tels quels, sans mise en cache, pour voir tout de suite une modification.
 """
 import os, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Enveloppe ajoutée par la publication (relevée sur l'artefact).
+# Enveloppe de la page, reprise par tools/deploy.py ; un serveur qui l'ajoute lui-même (deploy.py --no-wrap) met la même.
 HEAD = ('<!doctype html><html><head><meta charset=utf8>'
         '<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);'

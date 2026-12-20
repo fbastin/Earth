@@ -211,7 +211,7 @@ class Page(unittest.TestCase):
         self.assertEqual(self.html.count('<script src="globe.js"></script>'), 1, "tools/deploy.py remplace cette balise")
 
     def test_rien_ne_vient_d_ailleurs(self):
-        """Scripts, styles, polices et images viennent du site : l'artefact publié n'a pas le droit d'aller ailleurs."""
+        """Scripts, styles, polices et images viennent du site : la page ne dépend d'aucun service extérieur."""
         dehors = re.findall(r'(?:src|href)\s*=\s*["\'](?:https?:)?//[^"\']+["\']', self.html)
         liens = [d for d in dehors if not re.search(r'<a\b[^>]*' + re.escape(d), self.html)]
         self.assertEqual(liens, [], "ressources chargées depuis un autre site")

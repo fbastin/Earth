@@ -23,7 +23,7 @@ then open http://localhost:8000/. Pass another port as an argument (`python3 too
 
 Opening `index.html` straight from disk does not work: the browser then refuses to load the imagery and the data.
 
-`index.html` deliberately has no `<!doctype>` and no `<html>` tag: the page is also published as an artifact on claude.ai, which adds that wrapper. `tools/serve.py` adds it the same way locally. With another file server the site still works, but the browser renders it in quirks mode.
+`index.html` deliberately has no `<!doctype>` and no `<html>` tag: whatever serves the page adds that wrapper. `tools/serve.py` adds it locally, and `tools/deploy.py` when it installs the site (see below). With another file server the site still works, but the browser renders it in quirks mode.
 
 ## Installing on a web server
 
@@ -122,7 +122,7 @@ It reads the stars, the constellation figures and their names from d3-celestial,
 The figures of the Population view come from a separate project, [pib-mondial](https://github.com/fbastin/pib-mondial), which collects them from the United Nations, the World Bank, the IMF and the OECD, and computes the ranges from the past errors of the projections. It publishes them as one file, `export/terre.json`.
 
 - `data/population.json` is a copy of that file, so the view works offline.
-- On every load, the page also asks GitHub for the current file and uses whichever of the two is more recent. The footer of the view says which one is shown and its date. When GitHub cannot be reached, the copy is used and nothing is reported. That is always the case for the page published as an artifact on claude.ai, which may not query another site.
+- On every load, the page also asks GitHub for the current file and uses whichever of the two is more recent. The footer of the view says which one is shown and its date. When GitHub cannot be reached (offline, for instance), the copy is used and nothing is reported.
 - To refresh the copy after pib-mondial has been updated (the IMF publishes in April and October): `python3 tools/update_population.py`.
 
 ## Other indicators
@@ -169,7 +169,7 @@ Acknowledgments requested by the sources:
 
 The GDP figures are not those sources' figures as published: pib-mondial splices the World Bank levels with the growth rates of the IMF forecasts and of the OECD scenario, converts them to purchasing power parity, and computes the ranges. None of these organisations endorses the result. Anyone reusing `data/population.json` commercially needs the IMF's permission for the part derived from its data (copyright@imf.org).
 
-The two typefaces of the page, Bricolage Grotesque and Instrument Sans, are in `fonts/` (Latin and Latin Extended subsets, as served by Google Fonts). They are under the SIL Open Font License 1.1: see `fonts/OFL-BricolageGrotesque.txt` and `fonts/OFL-InstrumentSans.txt`. When the page is published as an artifact, `fonts/` has to be published with it, like `data/` and `tiles/`.
+The two typefaces of the page, Bricolage Grotesque and Instrument Sans, are in `fonts/` (Latin and Latin Extended subsets, as served by Google Fonts). They are under the SIL Open Font License 1.1: see `fonts/OFL-BricolageGrotesque.txt` and `fonts/OFL-InstrumentSans.txt`.
 
 ## Known limits
 

@@ -6,8 +6,8 @@
 `source` est un chemin ou une adresse ; par défaut, le fichier export/terre.json de la branche principale du dépôt
 pib-mondial. `--out` désigne le dossier dont data/population.json est mis à jour : par défaut le dépôt, sinon un site
 installé par tools/deploy.py. La page fait la même comparaison à chaque chargement (elle prend le plus récent du fichier embarqué et
-de celui du dépôt), mais seulement là où elle peut joindre GitHub : la copie embarquée sert hors ligne et dans
-l'artefact publié, qui n'a pas le droit d'interroger un autre site. Après une mise à jour, republier l'artefact.
+de celui du dépôt), mais seulement là où elle peut joindre GitHub : hors ligne, la copie embarquée sert seule.
+Après une mise à jour, mettre à jour le site installé (--out ou tools/deploy.py).
 """
 import json, os, sys, urllib.request
 from datetime import datetime

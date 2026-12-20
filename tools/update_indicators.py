@@ -9,7 +9,7 @@ carte) : par défaut le dépôt, sinon un site installé par tools/deploy.py.
 Pour chaque indicateur, le script télécharge le fichier CSV du graphique (pays, code, année, valeur) et ses
 métadonnées, garde les années à partir de 1950 et les pays de la carte (data/pays.json), et écrit le tout dans un seul
 fichier. La page ne joint jamais Our World in Data : elle ne lit que cette copie. Après une mise à jour, vérifier les
-licences affichées par le script (elles doivent rester ouvertes), puis republier l'artefact.
+licences affichées par le script (elles doivent rester ouvertes), puis mettre à jour le site installé (--out ou deploy.py).
 
 Ajouter un indicateur : une ligne dans INDICATEURS ici, et sa description (couleurs, seuils, textes) dans globe.js.
 """

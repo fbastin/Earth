@@ -1984,8 +1984,8 @@ function leaveTz(){
    data/pays.png : chaque pixel vaut 1 + le rang du pays dans data/pays.json (0 : mer). La palette de 256 couleurs des
    fuseaux sert ici à colorier chaque pays selon sa valeur de l'année.
    data/population.json est une copie de export/terre.json du dépôt pib-mondial. À chaque chargement, la page demande
-   aussi ce fichier à GitHub et prend le plus récent des deux ; là où la requête est refusée (page publiée comme
-   artefact, hors ligne), la copie embarquée sert seule. */
+   aussi ce fichier à GitHub et prend le plus récent des deux ; là où la requête échoue (hors ligne, par exemple),
+   la copie embarquée sert seule. */
 var PW=0, PH=0, paysPx=null, paysTex=null, paysState=0, paysList=[], paysIdx={};
 var popData=null, popSrc='', popVer=0, popState=0;
 /* Indicateurs d'Our World in Data : data/indicateurs.json, écrit par tools/update_indicators.py. Observés seulement,
