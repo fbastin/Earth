@@ -63,6 +63,7 @@ python3 tools/update_indicators.py --out /var/www/example/earth
 | `fonts/` | The two typefaces of the page and their licenses |
 | `data/` | Relief, coastlines and borders, places, time zones, country map, population and GDP, other indicators, the sky (`sky.json`) |
 | `tools/build_assets.py` | Rebuilds `tiles/` and `data/` from the public sources |
+| `tools/capitales.py` | Corrects the capitals of `data/places*.json` where Natural Earth is wrong or silent |
 | `tools/build_sky.py` | Rebuilds `data/sky.json` from the public sources |
 | `tools/update_population.py` | Refreshes `data/population.json` from the pib-mondial repository |
 | `tools/update_indicators.py` | Refreshes `data/indicateurs.json` from Our World in Data |
@@ -103,6 +104,8 @@ python3 -m venv venv
 venv/bin/pip install pillow numpy
 venv/bin/python tools/build_assets.py <cache_dir> .
 ```
+
+Natural Earth also marks as capitals cities that are not, or no longer, capitals (Kyoto, Lagos, Johannesburg, The Hague…), and it marks no chief town for most territories (Nuuk, San Juan, Papeete…). `tools/capitales.py` lists the countries whose capitals must be corrected; for each one, the listed cities are the capitals and no other city of the country is. Several capitals are kept where the country has several (South Africa, Bolivia, Sri Lanka, Eswatini). It also gives renamed cities their current name (Astana). `build_assets.py` applies these corrections on every rebuild. After changing the list, `python3 tools/capitales.py` applies it to the files in `data/` without downloading anything.
 
 The script downloads about 1 GB into the cache directory (650 MB of it for GeoNames) and does not repeat downloads that are already there.
 

@@ -9,6 +9,7 @@ Sources
   - Relief : NOAA ETOPO2v2 (altitudes et profondeurs, maille de 2 minutes d'arc).
   - Côtes, frontières, pays, grandes villes : Natural Earth (domaine public).
   - Autres localités dont la population est connue, provinces et États, noms français et anglais : GeoNames (CC BY 4.0).
+    Les capitales sont corrigées par tools/capitales.py (capitales secondaires, chefs-lieux des territoires).
     (GeoNames ne donne pas la population de la plupart des hameaux : ceux-là ne sont pas repris.)
   - Fuseaux horaires : timezone-boundary-builder (frontières tirées d'OpenStreetMap, licence ODbL),
     décalages horaires de la base tz du système (module zoneinfo de Python).
@@ -19,6 +20,7 @@ import io, json, os, sys, time, unicodedata, zipfile, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
+import capitales
 
 Image.MAX_IMAGE_PIXELS = None
 GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/{layer}/default/{date}/500m/{z}/{row}/{col}.{ext}"
@@ -179,6 +181,17 @@ SHORT_EN = {"USA": "United States", "CHN": "China", "COD": "DR Congo", "ATF": "F
             "IOA": "Australian Indian Ocean Territories", "CYN": "Northern Cyprus"}
 
 
+# Code d'un pays dans data/pays.json : celui des données de population (Banque mondiale, ONU) ; quelques territoires
+# y sont comptés avec un autre pays et en prennent le code.
+ALIAS = {"KOS": "XKX", "SOL": "SOM", "CYN": "CYP", "SAH": "ESH", "PSX": "PSE", "SDS": "SSD", "KAS": "IND"}
+
+
+def code_of(p):
+    """Code du pays d'un objet de ne_50m_admin_0_countries (propriétés en minuscules)."""
+    iso = p.get("iso_a3_eh") or "-99"
+    return ALIAS.get(p["adm0_a3"]) or (iso if iso != "-99" else p["adm0_a3"])
+
+
 def span_of(geom, lat0):
     """Taille angulaire (degrés) du plus grand morceau du pays : sert à choisir le zoom d'arrivée."""
     polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
@@ -293,10 +306,11 @@ def geonames_cities(cache, ne_cities, ne_adm1, country_of):
 def build_places(cache, out):
     def low(p):
         return {k.lower(): v for k, v in p.items()}
-    countries, idx, iso2, iso2_any = [], {}, {}, {}
+    countries, codes, idx, iso2, iso2_any = [], [], {}, {}, {}
     for f in geo(cache, "ne_50m_admin_0_countries")["features"]:
         p = low(f["properties"])
         a3 = p["adm0_a3"]
+        codes.append(code_of(p))
         fr = SHORT_FR.get(a3) or p.get("name_fr") or p["name"]
         en = SHORT_EN.get(a3) or p.get("name_en") or p["name"]
         fr = fr[0].upper() + fr[1:]
@@ -322,7 +336,10 @@ def build_places(cache, out):
     more, admins = geonames_cities(cache, cities, ne_adm1, lambda cc: iso2.get(cc, iso2_any.get(cc, -1)))
     cities += more
     print("villes : %d de Natural Earth, %d ajoutées de GeoNames" % (n_ne, len(cities) - n_ne), flush=True)
-    cities.sort(key=lambda c: (c[6], -c[7], -c[5]))
+    changes, absentes = capitales.corriger(codes, cities)
+    print("capitales : %d corrections%s" % (len(changes), (", introuvables : " + ", ".join(absentes)) if absentes else ""),
+          flush=True)
+    capitales.ordonner(cities)
     hamlets = [c for c in cities if c[6] >= 14]           # moins de 100 habitants : chargé en dernier, au besoin
     with open(os.path.join(out, "data", "places-hamlets.json"), "w", encoding="utf-8") as f:
         json.dump({"cities": hamlets}, f, ensure_ascii=False, separators=(",", ":"))
@@ -388,14 +405,12 @@ def build_countries(cache, out):
     autre pays et en prennent le code.
     """
     from PIL import ImageDraw
-    alias = {"KOS": "XKX", "SOL": "SOM", "CYN": "CYP", "SAH": "ESH", "PSX": "PSE", "SDS": "SSD", "KAS": "IND"}
     W, H = 4096, 2048
     rows, polys = [], []
     for f in geo(cache, "ne_50m_admin_0_countries")["features"]:
         p = {k.lower(): v for k, v in f["properties"].items()}
         a3 = p["adm0_a3"]
-        iso = p.get("iso_a3_eh") or "-99"
-        code = alias.get(a3) or (iso if iso != "-99" else a3)
+        code = code_of(p)
         fr = SHORT_FR.get(a3) or p.get("name_fr") or p["name"]
         en = SHORT_EN.get(a3) or p.get("name_en") or p["name"]
         rows.append([code, fr[0].upper() + fr[1:], en, round(p["label_y"], 2), round(p["label_x"], 2), span_of(f["geometry"], p["label_y"])])

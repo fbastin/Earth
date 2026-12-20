@@ -85,6 +85,21 @@ class Carte(unittest.TestCase):
             self.assertEqual(len(plus[0]), largeur, "%s : même forme que places.json" % rel)
         self.assertTrue(codes)
 
+    def test_capitales(self):
+        """Une seule capitale là où Natural Earth en marque deux (tools/capitales.py), et un chef-lieu par territoire."""
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import capitales
+        codes = [r[0] for r in charger("data/pays.json")]
+        villes = [v for rel in ("data/places.json", "data/places-small.json", "data/places-tiny.json",
+                                "data/places-hamlets.json") for v in charger(rel)["cities"]]
+        par_pays = {}
+        for v in villes:
+            if v[7] and v[2] >= 0:
+                par_pays.setdefault(codes[v[2]], set()).add(v[0])
+        for code, noms in capitales.CAPITALES.items():
+            self.assertEqual(par_pays.get(code, set()), set(noms), code)
+        self.assertNotIn("Noursoultan", {v[0] for v in villes})
+
 
 class Population(unittest.TestCase):
     """Les mêmes exigences que okPop() dans globe.js : une copie que la page refuserait ne doit pas être livrée."""

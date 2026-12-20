@@ -5,7 +5,7 @@ import contextlib, io, json, os, shutil, sys, tempfile, unittest, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import deploy, serve, update_indicators, update_population  # noqa: E402
+import capitales, deploy, serve, update_indicators, update_population  # noqa: E402
 from navigateur import Serveur  # noqa: E402
 
 
@@ -299,6 +299,41 @@ class ServeurLocal(unittest.TestCase):
         with open(os.path.join(ROOT, "globe.js"), "rb") as f:
             self.assertEqual(corps, f.read())
         self.assertEqual(h["Cache-Control"], "no-store")
+
+
+class Capitales(Temp):
+    """capitales.py, sur un faux site : deux pays de la liste, un pays hors liste."""
+
+    def setUp(self):
+        super().setUp()
+        ecrire(os.path.join(self.tmp, "data/pays.json"), json.dumps([["JPN", "Japon"], ["GRL", "Groenland"], ["FRA", "France"]]))
+        # [nom fr, nom en, pays, latitude, longitude, population (milliers), rang, capitale, province]
+        villes = {"places.json": [["Tokyo", "", 0, 35.7, 139.7, 35676, 0, 1, -1], ["Kyoto", "", 0, 35.0, 135.8, 1805, 4, 1, -1],
+                                  ["Paris", "", 2, 48.9, 2.4, 9904, 1, 1, -1], ["Lyon", "", 2, 45.8, 4.8, 1423, 3, 0, -1],
+                                  ["Noursoultan", "Nur-Sultan", -1, 51.2, 71.4, 346, 3, 1, -1]],
+                  "places-small.json": [["Ilulissat", "", 1, 69.2, -51.1, 5, 11, 0, -1], ["Nuuk", "", 1, 64.2, -51.7, 15, 11, 0, -1]],
+                  "places-tiny.json": [], "places-hamlets.json": []}
+        for nom, v in villes.items():
+            ecrire(os.path.join(self.tmp, "data", nom), json.dumps({"cities": v}, ensure_ascii=False))
+
+    def villes(self, nom):
+        return {v[0]: v for v in json.loads(lire(os.path.join(self.tmp, "data", nom)))["cities"]}
+
+    def test_corrections(self):
+        sortie, arret = lancer(capitales, self.tmp)
+        self.assertIsNone(arret, sortie)
+        grandes, petites = self.villes("places.json"), self.villes("places-small.json")
+        self.assertEqual((grandes["Tokyo"][7], grandes["Kyoto"][7]), (1, 0))
+        self.assertEqual((petites["Nuuk"][7], petites["Ilulissat"][7]), (1, 0))
+        self.assertEqual((grandes["Paris"][7], grandes["Lyon"][7]), (1, 0))       # hors liste : inchangés
+        self.assertEqual(grandes["Astana"][:2], ["Astana", ""])
+        self.assertEqual(list(petites), ["Nuuk", "Ilulissat"])                     # capitales d'abord à rang égal
+        self.assertEqual(lancer(capitales, self.tmp)[0].splitlines()[-1], "0 changement(s)")
+
+    def test_capitale_introuvable(self):
+        ecrire(os.path.join(self.tmp, "data/places-small.json"), json.dumps({"cities": []}))
+        _, arret = lancer(capitales, self.tmp)
+        self.assertEqual(arret, "capitales introuvables : Nuuk (GRL)")
 
 
 if __name__ == "__main__":
