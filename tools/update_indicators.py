@@ -11,6 +11,9 @@ métadonnées, garde les années à partir de 1950 et les pays de la carte (data
 fichier. La page ne joint jamais Our World in Data : elle ne lit que cette copie. Après une mise à jour, vérifier les
 licences affichées par le script (elles doivent rester ouvertes), puis mettre à jour le site installé (--out ou deploy.py).
 
+Le fichier garde aussi la superficie des terres de chaque pays (« superficies », dernière année connue), dont la page
+tire la densité de population : habitants de data/population.json divisés par cette superficie.
+
 Ajouter un indicateur : une ligne dans INDICATEURS ici, et sa description (couleurs, seuils, textes) dans globe.js.
 """
 import csv, io, json, os, sys, urllib.request
@@ -29,6 +32,8 @@ INDICATEURS = {
     "co2": ("co-emissions-per-capita", 2),
     "urban": ("share-of-population-urban", 1),
 }
+# Superficie des terres en km², sans les eaux intérieures (FAO, via la Banque mondiale) : seule la dernière valeur sert.
+SUPERFICIE = "land-area-km"
 # Codes propres à Our World in Data -> codes de la carte ; "*" est le monde.
 CODES = {"OWID_WRL": "*", "OWID_KOS": "XKX"}
 SUFFIXES = (" – with major processing by Our World in Data", " – with minor processing by Our World in Data",
@@ -56,7 +61,8 @@ def licences(col):
     return out
 
 
-def indicateur(slug, dec, carte):
+def telecharger(slug, carte):
+    """Métadonnées du graphique et valeurs {code: {année: valeur}} des pays de la carte et du monde ("*")."""
     meta = json.loads(get(BASE + slug + ".metadata.json" + ARGS))
     if len(meta.get("columns", {})) != 1:
         sys.exit("%s : une seule colonne de valeurs attendue, %d reçues." % (slug, len(meta.get("columns", {}))))
@@ -68,28 +74,74 @@ def indicateur(slug, dec, carte):
     series = {}
     for r in rows:
         code = CODES.get(r["code"], r["code"])
-        y = int(r["year"])
-        if y < DEBUT or r[champ[0]] == "" or (code != "*" and code not in carte):
+        if r[champ[0]] == "" or (code != "*" and code not in carte):
             continue
-        v = round(float(r[champ[0]]), dec)
-        series.setdefault(code, {})[y] = int(v) if v == int(v) else v
-    if "*" not in series or len(series) < 150:
-        sys.exit("%s : série du monde absente ou trop peu de pays (%d)." % (slug, len(series)))
-    fin = max(max(s) for s in series.values())
-    tab = {c: [s.get(y) for y in range(DEBUT, fin + 1)] for c, s in sorted(series.items())}
+        series.setdefault(code, {})[int(r["year"])] = float(r[champ[0]])
+    return meta, col, series
+
+
+def entete(slug, meta, col):
+    """Ce que le fichier dit de chaque série : titre, unité, source, dates de mise à jour, licences."""
     source = col.get("citationShort") or ""
     for suf in SUFFIXES:
         source = source.replace(suf, "")
     lic = licences(col)
-    print("%s : %d-%d, %d pays, mise à jour du %s" % (slug, DEBUT, fin, len(tab) - 1, col.get("lastUpdated")))
-    for l in lic:
-        print("         %s : %s" % (l["producteur"], l["licence"] or "licence non indiquée"))
     return {
         "graphique": BASE + slug, "titre": col.get("titleShort") or meta.get("chart", {}).get("title") or slug,
         "unite": col.get("unit") or "", "source": source, "maj": col.get("lastUpdated") or "",
         "prochaine_maj": col.get("nextUpdate") or "", "licences": lic,
-        "debut": DEBUT, "fin": fin, "monde": tab.pop("*"), "pays": tab,
     }
+
+
+def afficher_licences(lic):
+    for l in lic:
+        print("         %s : %s" % (l["producteur"], l["licence"] or "licence non indiquée"))
+
+
+def indicateur(slug, dec, carte):
+    meta, col, brut = telecharger(slug, carte)
+    series = {}
+    for code, s in brut.items():
+        for y, v in s.items():
+            if y >= DEBUT:
+                v = round(v, dec)
+                series.setdefault(code, {})[y] = int(v) if v == int(v) else v
+    if "*" not in series or len(series) < 150:
+        sys.exit("%s : série du monde absente ou trop peu de pays (%d)." % (slug, len(series)))
+    fin = max(max(s) for s in series.values())
+    tab = {c: [s.get(y) for y in range(DEBUT, fin + 1)] for c, s in sorted(series.items())}
+    out = entete(slug, meta, col)
+    print("%s : %d-%d, %d pays, mise à jour du %s" % (slug, DEBUT, fin, len(tab) - 1, col.get("lastUpdated")))
+    afficher_licences(out["licences"])
+    out.update({"debut": DEBUT, "fin": fin, "monde": tab.pop("*"), "pays": tab})
+    return out
+
+
+def superficies(carte):
+    """Dernière superficie connue de chaque pays, en km² : arrondie au km² au-delà de 100 km², au centième en deçà."""
+    meta, col, brut = telecharger(SUPERFICIE, carte)
+    dernier = {}
+    for code, s in brut.items():
+        ans = [y for y, v in s.items() if v > 0]
+        if ans:
+            dernier[code] = (max(ans), s[max(ans)])
+    if "*" not in dernier or len(dernier) < 150:
+        sys.exit("%s : monde absent ou trop peu de pays (%d)." % (SUPERFICIE, len(dernier)))
+
+    def arrondi(v):
+        v = round(v) if v >= 100 else round(v, 2)
+        return int(v) if v == int(v) else v
+
+    annee = max(y for y, _ in dernier.values())
+    out = entete(SUPERFICIE, meta, col)
+    out["unite"] = "km²"
+    anciens = sorted("%s (%d)" % (c, y) for c, (y, _) in dernier.items() if y < annee)
+    print("%s : %d pays, valeurs de %d%s, mise à jour du %s" % (SUPERFICIE, len(dernier) - 1, annee,
+          " sauf " + ", ".join(anciens) if anciens else "", col.get("lastUpdated")))
+    afficher_licences(out["licences"])
+    out.update({"annee": annee, "monde": arrondi(dernier.pop("*")[1]),
+                "pays": {c: arrondi(v) for c, (_, v) in sorted(dernier.items())}})
+    return out
 
 
 def main():
@@ -103,13 +155,15 @@ def main():
         carte = {r[0] for r in json.load(f)}
     out = {"format": FORMAT, "version": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
            "origine": "Our World in Data (https://ourworldindata.org), CC BY 4.0 ; chaque série reste sous la licence de ses sources",
-           "indicateurs": {k: indicateur(slug, dec, carte) for k, (slug, dec) in INDICATEURS.items()}}
+           "indicateurs": {k: indicateur(slug, dec, carte) for k, (slug, dec) in INDICATEURS.items()},
+           "superficies": superficies(carte)}
     raw = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     tmp = dest + ".part"
     with open(tmp, "wb") as f:
         f.write(raw)
     os.replace(tmp, dest)
-    print("data/indicateurs.json : %d indicateurs, %d ko." % (len(out["indicateurs"]), len(raw) // 1000))
+    print("data/indicateurs.json : %d indicateurs et %d superficies, %d ko."
+          % (len(out["indicateurs"]), len(out["superficies"]["pays"]), len(raw) // 1000))
 
 
 if __name__ == "__main__":

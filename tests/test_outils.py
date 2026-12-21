@@ -255,6 +255,13 @@ class MiseAJourIndicateurs(Temp):
         self.assertEqual((f["maj"], f["prochaine_maj"]), ("2026-01-02", "2027-01-02"))
         self.assertFalse(os.path.exists(self.dest + ".part"))
         self.assertTrue(all(u.startswith(("https://ourworldindata.org/grapher/", "meta://")) for u in self.demandes))
+        s = d["superficies"]
+        self.assertTrue(any(update_indicators.SUPERFICIE + ".csv" in u for u in self.demandes))
+        self.assertEqual((s["annee"], s["unite"], s["source"]), (1952, "km²", "ONU (2026)"))
+        self.assertEqual((s["monde"], s["pays"]["P00"]), (4, 3), "dernière valeur connue, même avant 1950")
+        self.assertEqual(s["pays"]["XKX"], 7, "code d'Our World in Data ramené à celui de la carte")
+        self.assertNotIn("ZZZ", s["pays"])
+        self.assertNotIn("*", s["pays"])
 
     def test_trop_peu_de_pays(self):
         ecrire(self.dest, "ancien")

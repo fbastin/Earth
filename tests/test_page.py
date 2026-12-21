@@ -507,7 +507,7 @@ class Population(Base):
     def test_chaque_indicateur(self):
         p = self.ouvrir_population()
         vus = {}
-        for cle in ("pop", "growth", "gdp", "fert", "life", "co2", "urban"):
+        for cle in ("pop", "growth", "dens", "gdp", "fert", "life", "co2", "urban"):
             p.cliquer("#pInd button[data-ind=%s]" % cle)
             p.attendre("document.querySelector('#pInd button[aria-pressed=true]').dataset.ind===%s&&pLegend.textContent.length>5"
                        % json.dumps(cle), delai=10)
@@ -531,6 +531,19 @@ class Population(Base):
         p.attendre("/enfants/.test(pLive.textContent)", delai=10)
         self.assertGreater(p.js("document.querySelectorAll('#pChart path, #pChart polyline, #pChart line').length"), 0)
 
+    def test_densite(self):
+        p = self.ouvrir_population()
+        p.cliquer("#pInd button[data-ind=dens]")
+        p.attendre("/km²/.test(pLegend.textContent)&&/habitants par km²/.test(pWorld.textContent)", delai=10)
+        self.assertIn("Superficies", p.js("pData.textContent"))
+        self.assertIn("Nil", p.js("pNote.textContent"))
+        p.regler("pCountry", "FRA", "change")
+        p.attendre("/France/.test(pLive.textContent)&&/Superficie des terres/.test(pLive.textContent)", delai=10)
+        self.assertRegex(p.js("pLive.textContent"), r"France, \d{4} : 1[0-4]\d\shabitants par km²")
+        self.assertEqual(p.js(DEFAUTS), "")
+        p.regler("pSlider", 2050)
+        p.attendre("/projection/.test(pLive.textContent)&&/Fourchette/.test(pLive.textContent)", delai=5)
+
     def test_indicateur_memorise(self):
         p = self.ouvrir_population()
         p.cliquer("#pInd button[data-ind=co2]")
@@ -545,6 +558,8 @@ class Population(Base):
         time.sleep(1)
         self.assertTrue(p.js("document.querySelector('#pInd button[data-ind=fert]').disabled"),
                         "sans leurs données, les boutons des indicateurs restent inactifs")
+        self.assertTrue(p.js("document.querySelector('#pInd button[data-ind=dens]').disabled"),
+                        "sans les superficies, pas de densité")
         self.assertFalse(p.js("document.querySelector('#pInd button[data-ind=pop]').disabled"))
         self.assertIn("milliards", p.js("pWorld.textContent"))
 

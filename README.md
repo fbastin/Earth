@@ -8,7 +8,7 @@ Six views:
 - **Continents**: a five-step lesson that colours the seven continents on the globe: their sizes, with area and population; where a continent ends (the Europe–Asia boundary from the Urals to the Bosphorus, drawn on the globe, and the isthmuses of Suez and Panama); how many continents there are depending on the country (seven, six with a single America, five on the Olympic flag, or six with Eurasia); and continental drift. The continent of each point is derived in the page from the country map, with the countries that span two continents cut along the usual boundaries.
 - **Day and night**: a five-step lesson that drives the globe to explain why there is day, then night. Rotation axis with an adjustable tilt (0 to 90°), a city to follow with its day length, adjustable date and speed.
 - **Time zones**: a five-step lesson on why the time differs from one country to another. Theoretical 15° zones, real zones coloured on the globe, the time difference between two cities, the International Date Line.
-- **Population**: every country coloured on the globe from 1950 to 2050, by population, population growth or GDP per capita, with the path of each country and an 80% range for the projected years. Four more indicators, observed only, run from 1950 to the latest year available: children per woman, life expectancy, CO₂ emissions per capita and urban population. Four steps explain the growth of the world population, its unevenness, why a projection comes with a range, and GDP per capita.
+- **Population**: every country coloured on the globe from 1950 to 2050, by population, population growth, population density or GDP per capita, with the path of each country and an 80% range for the projected years. Four more indicators, observed only, run from 1950 to the latest year available: children per woman, life expectancy, CO₂ emissions per capita and urban population. Four steps explain the growth of the world population, its unevenness, why a projection comes with a range, and GDP per capita.
 - **Seasons**: a simulation of the orbit and the axial tilt, with day length and solar energy received by latitude.
 
 ## Running the site
@@ -129,6 +129,8 @@ The figures of the Population view come from a separate project, [pib-mondial](h
 
 Children per woman, life expectancy, CO₂ emissions per capita and urban population come from [Our World in Data](https://ourworldindata.org). `tools/update_indicators.py` downloads each chart's data and metadata, keeps the years from 1950 and the countries of the map, and writes them to `data/indicateurs.json`. The page only reads that copy: it never contacts Our World in Data.
 
+The same file keeps the land area of each country (`superficies`: the latest year of the chart "Land area", FAO via the World Bank, in km² without inland waters). The page divides the population of `data/population.json` by it, so the density covers 1950 to 2050, with the projections and their ranges. A few small territories have no land area in that chart, nor do Taiwan, Kosovo, Western Sahara and Vatican City: they show no density.
+
 - To refresh the copy: `python3 tools/update_indicators.py`. The script prints the license of every underlying source; check that they are still open before publishing.
 - To add an indicator: one line in `INDICATEURS` in the script, then its colours, thresholds and texts in `globe.js` (see the comment above `xData`) and a button in `index.html`.
 
@@ -146,7 +148,7 @@ The files in `tiles/` and `data/` are derived from the sources below and remain 
 | `data/places-small.json`, `data/places-tiny.json`, `data/places-hamlets.json` | GeoNames | CC BY 4.0 |
 | `data/pays.png`, `data/pays.json` | Natural Earth (countries at 1:50,000,000) | Public domain |
 | `data/population.json` | Population: United Nations, World Population Prospects 2024. GDP per capita: World Bank (World Development Indicators), IMF (World Economic Outlook, October 2026), OECD (long-term scenario, Economic Outlook 117). Ranges: pib-mondial | UN: CC BY 3.0 IGO. World Bank: CC BY 4.0. OECD: CC BY 4.0 under the OECD terms and conditions (content published since 1 July 2024). IMF: not an open licence; the IMF's terms allow copying, derivative works and redistribution with attribution, and require its permission for commercial reuse |
-| `data/indicateurs.json` | Our World in Data, from: United Nations, World Population Prospects 2024 (children per woman, life expectancy); United Nations, World Urbanization Prospects 2025 (urban population); Global Carbon Project, Global Carbon Budget (CO₂ emissions), divided by Our World in Data's population series | Our World in Data: CC BY 4.0. UN: CC BY 3.0 IGO. Global Carbon Project: CC BY 4.0. The charts' older sources (before 1950) are not used |
+| `data/indicateurs.json` | Our World in Data, from: United Nations, World Population Prospects 2024 (children per woman, life expectancy); United Nations, World Urbanization Prospects 2025 (urban population); Global Carbon Project, Global Carbon Budget (CO₂ emissions), divided by Our World in Data's population series; Food and Agriculture Organization of the United Nations (FAO), via the World Bank's World Development Indicators (land area) | Our World in Data: CC BY 4.0. UN: CC BY 3.0 IGO. Global Carbon Project: CC BY 4.0. FAO via World Bank: CC BY 4.0. The charts' older sources (before 1950) are not used |
 | `data/sky.json` | d3-celestial by Olaf Frohn (stars to magnitude 5.5, constellation figures, French names); constellation boundaries of the International Astronomical Union, from the table of N. G. Roman (1987), CDS catalogue VI/42; star names from the IAU Catalog of Star Names (WGSN) | d3-celestial: BSD 3-Clause, copyright (c) 2015 Olaf Frohn, see `data/d3-celestial-LICENSE.txt`. IAU: CC BY 4.0. CDS catalogue: free use with acknowledgement |
 | `data/tz.png` | Time zone boundaries from timezone-boundary-builder (release 2026f), derived from OpenStreetMap; UTC offsets from the IANA time zone database | Boundaries: © OpenStreetMap contributors, Open Database License (ODbL). IANA database: public domain |
 
@@ -163,7 +165,7 @@ Acknowledgments requested by the sources:
 - World Bank, World Development Indicators, licensed under CC BY 4.0: https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators
 - Source: International Monetary Fund, World Economic Outlook Database, October 2026, https://www.imf.org/en/Publications/WEO
 - OECD (2025), OECD Economic Outlook No. 117, long-term baseline projections, https://www.oecd.org/en/topics/economic-outlook.html
-- Our World in Data, https://ourworldindata.org, licensed under CC BY 4.0: charts "Fertility rate: births per woman", "Life expectancy", "CO₂ emissions per capita" and "Share of population living in urban areas"
+- Our World in Data, https://ourworldindata.org, licensed under CC BY 4.0: charts "Fertility rate: births per woman", "Life expectancy", "CO₂ emissions per capita", "Share of population living in urban areas" and "Land area"
 - Global Carbon Project, Global Carbon Budget, licensed under CC BY 4.0: https://globalcarbonbudget.org
 - United Nations, Department of Economic and Social Affairs, Population Division (2025). World Urbanization Prospects 2025. Licensed under CC BY 3.0 IGO
 
@@ -179,6 +181,7 @@ The two typefaces of the page, Bricolage Grotesque and Instrument Sans, are in `
 - Time zones show normal legal time, without daylight saving time. For China the single official time (UTC+8) is used.
 - Population and GDP figures after the last observed year are projections. Their ranges come from past projection errors and assume the future errs no more than the past. Borders are those of today for every year: countries that no longer exist (USSR, Yugoslavia) appear as their successors.
 - The four Our World in Data indicators are observed values only: no projection, no range, and they stop in 2023 or 2025. CO₂ emissions are missing for some small territories. Urban population follows each country's own definition of a town.
+- Density is an average over the whole land area of a country: it hides the contrast between cities and empty land. The land area is that of a single recent year, applied to every year.
 - GeoNames does not know the population of most hamlets: only places with a recorded population are included, and coverage is very uneven from one country to another.
 
 ## License

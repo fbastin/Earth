@@ -178,9 +178,9 @@ class Indicateurs(unittest.TestCase):
         cles = set(update_indicators.INDICATEURS)
         self.assertEqual(set(self.d["indicateurs"]), cles)
         boutons = set(re.findall(r'data-ind="(\w+)"', lire("index.html")))
-        self.assertEqual(boutons - {"pop", "growth", "gdp"}, cles)
+        self.assertEqual(boutons - {"pop", "growth", "dens", "gdp"}, cles)
         globe = lire("globe.js")
-        for cle in cles:
+        for cle in cles | {"dens"}:
             self.assertRegex(globe, r"\b%s:" % cle, "globe.js ne décrit pas l'indicateur " + cle)
 
     def test_ordres_de_grandeur(self):
@@ -193,6 +193,20 @@ class Indicateurs(unittest.TestCase):
         self.assertTrue(68 < monde("life", 2019) < 76)
         self.assertTrue(3 < monde("co2", 2019) < 6)
         self.assertTrue(50 < monde("urban", 2020) < 62)
+
+    def test_superficies(self):
+        """Superficie des terres de chaque pays, en km² : la densité de la vue « Population » en dépend."""
+        s = self.d["superficies"]
+        codes = {r[0] for r in charger("data/pays.json")}
+        self.assertGreaterEqual(len(s["pays"]), 200)
+        self.assertEqual(set(s["pays"]) - codes, set(), "pays absents de la carte")
+        self.assertTrue(all(nombre(v) and v > 0 for v in s["pays"].values()))
+        self.assertTrue(s["source"] and s["annee"] >= 2015 and s["unite"] == "km²")
+        self.assertAlmostEqual(s["monde"] / 1e6, 130, delta=5)      # terres émergées sans l'Antarctique
+        self.assertAlmostEqual(s["pays"]["FRA"] / 1e3, 540, delta=15)
+        self.assertAlmostEqual(s["pays"]["CAN"] / 1e6, 8.8, delta=0.3)   # sans ses lacs : 10 millions avec
+        self.assertLess(s["pays"]["MCO"], 3)
+        self.assertGreater(sum(s["pays"].values()) / s["monde"], 0.98, "les pays couvrent presque toutes les terres")
 
 
 class Page(unittest.TestCase):

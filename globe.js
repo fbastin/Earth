@@ -87,7 +87,7 @@ for(ek in EN_F) Site.EN[ek]=EN_F[ek];
 var EN_P={
   pH1:"Population",
   pLede:"How many of us live on Earth, where, and for how much longer will the population keep growing? The globe colours every country from 1950 to 2050. Beyond today these are <b>projections</b>: they come with a range. Four other indicators, without projections, show how these people live: children per woman, life expectancy, CO₂ emitted, share of the population living in towns.",
-  pIndAria:"Indicator", pIndPop:"Population", pIndGrowth:"Growth", pIndGdp:"GDP per capita", pIndFert:"Children per woman", pIndLife:"Life expectancy", pIndCo2:"CO₂ per capita", pIndUrban:"Urban population", pYearL:"Year", pNow:"Today", pCountryL:"Country (or click the globe)",
+  pIndAria:"Indicator", pIndPop:"Population", pIndGrowth:"Growth", pIndGdp:"GDP per capita", pIndFert:"Children per woman", pIndLife:"Life expectancy", pIndCo2:"CO₂ per capita", pIndUrban:"Urban population", pIndDens:"Density", pYearL:"Year", pNow:"Today", pCountryL:"Country (or click the globe)",
   p1h:"From 2.5 to more than 8 billion",
   p1p:"In 1950 Earth had 2.5 billion inhabitants. Today it has more than 8 billion: the population has more than tripled within a human lifetime. The animation starts again from 1950; watch Asia, then Africa, change colour.",
   p2h:"Very uneven growth",
@@ -99,7 +99,7 @@ var EN_P={
   pM1:"<b>The world population is still growing, but more and more slowly.</b> Its growth rate has been falling since the 1960s.",
   pM2:"<b>A projection is not a certain forecast.</b> It extends trends; its range tells how far it can be trusted.",
   pM3:"<b>A large country is not necessarily a rich one.</b> Population and GDP per capita draw two very different maps.",
-  pFoot:"Population: United Nations, World Population Prospects 2024 (medium variant, as of 1 July). GDP per capita: World Bank (World Development Indicators), then International Monetary Fund (<a class=\"inline\" href=\"https://www.imf.org/en/Publications/WEO\">World Economic Outlook Database</a>) and the OECD long-term scenario, spliced and converted to constant 2021 international dollars. 80% ranges computed from the past errors of projections by the <a class=\"inline\" href=\"https://github.com/fbastin/pib-mondial\">pib-mondial</a> project. Children per woman, life expectancy, CO₂ per capita and urban population: <a class=\"inline\" href=\"https://ourworldindata.org\">Our World in Data</a> (CC BY), based on the United Nations (World Population Prospects 2024, World Urbanization Prospects 2025) and the Global Carbon Project. Borders are indicative (Natural Earth)."
+  pFoot:"Population: United Nations, World Population Prospects 2024 (medium variant, as of 1 July). GDP per capita: World Bank (World Development Indicators), then International Monetary Fund (<a class=\"inline\" href=\"https://www.imf.org/en/Publications/WEO\">World Economic Outlook Database</a>) and the OECD long-term scenario, spliced and converted to constant 2021 international dollars. 80% ranges computed from the past errors of projections by the <a class=\"inline\" href=\"https://github.com/fbastin/pib-mondial\">pib-mondial</a> project. Children per woman, life expectancy, CO₂ per capita and urban population: <a class=\"inline\" href=\"https://ourworldindata.org\">Our World in Data</a> (CC BY), based on the United Nations (World Population Prospects 2024, World Urbanization Prospects 2025) and the Global Carbon Project. Land areas, for the density: FAO, via the World Bank and Our World in Data. Borders are indicative (Natural Earth)."
 };
 for(ek in EN_P) Site.EN[ek]=EN_P[ek];
 var EN_C={
@@ -186,6 +186,11 @@ var D={
   pLegPop:["Habitants","Inhabitants"], pLegGrowth:["Variation de la population en un an","Population change over one year"], pLegGdp:["PIB par habitant, en dollars à parité de pouvoir d'achat","GDP per capita, in dollars at purchasing power parity"],
   pLegFert:["Enfants par femme","Children per woman"], pLegLife:["Espérance de vie à la naissance, en années","Life expectancy at birth, in years"],
   pLegCo2:["Émissions de CO₂ par habitant, en tonnes par an","CO₂ emissions per capita, in tonnes a year"], pLegUrban:["Part de la population qui vit en ville","Share of the population living in urban areas"],
+  pLegDens:["Habitants par km² de terres","People per km² of land"],
+  pUDens:["habitants par km²","people per km²"],
+  pNoteDens:["Habitants divisés par la superficie des terres, sans les lacs ni les fleuves. Une moyenne cache de grands écarts : presque tous les Égyptiens vivent le long du Nil.","Inhabitants divided by the land area, without lakes and rivers. An average hides large contrasts: almost all Egyptians live along the Nile."],
+  pArea:[" Superficie des terres : {0} km².", " Land area: {0} km²."],
+  pDataArea:[" Superficies : Our World in Data, d'après {0} (valeurs de {1}).", " Areas: Our World in Data, based on {0} ({1} values)."],
   pUFert:["enfants par femme","children per woman"], pUYears:["ans","years"], pUCo2:["de CO₂ par habitant","of CO₂ per person"], pUUrban:["de population urbaine","urban population"],
   pNoteFert:["Nombre moyen d'enfants qu'aurait une femme au cours de sa vie avec les taux de natalité de l'année. Autour de 2,1, une génération remplace la précédente.","Average number of children a woman would have over her life at the birth rates of that year. Around 2.1, one generation replaces the previous one."],
   pNoteLife:["Nombre d'années que vivrait en moyenne un nouveau-né si les risques de décès de l'année restaient les mêmes toute sa vie.","Number of years a newborn would live on average if the risks of dying of that year stayed the same throughout its life."],
@@ -304,7 +309,7 @@ var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false
     prefs.cont.step=clamp(prefs.cont.step|0,0,4); if(!/^(7|6|5|eu)$/.test(prefs.cont.model)) prefs.cont.model='7';
     ['a','b'].forEach(function(k){var c=prefs.tz[k]; if(!(c&&typeof c.lat==='number'&&typeof c.lon==='number'&&c.n&&c.n.length===2)) prefs.tz[k]=k==='a'?{lat:45.5,lon:-73.57,n:['Montréal','Montreal']}:{lat:48.86,lon:2.35,n:['Paris','Paris']};});
     if(!MODES[prefs.globe.mode]) prefs.globe.mode='';
-    if(d.pop){ if(/^(pop|growth|gdp|fert|life|co2|urban)$/.test(d.pop.ind)) prefs.pop.ind=d.pop.ind; if(typeof d.pop.year==='number') prefs.pop.year=d.pop.year|0; if(typeof d.pop.iso==='string'&&d.pop.iso.length<=3) prefs.pop.iso=d.pop.iso; }
+    if(d.pop){ if(/^(pop|growth|dens|gdp|fert|life|co2|urban)$/.test(d.pop.ind)) prefs.pop.ind=d.pop.ind; if(typeof d.pop.year==='number') prefs.pop.year=d.pop.year|0; if(typeof d.pop.iso==='string'&&d.pop.iso.length<=3) prefs.pop.iso=d.pop.iso; }
   }catch(e){}
 })();
 function savePrefs(){
@@ -1990,10 +1995,17 @@ var PW=0, PH=0, paysPx=null, paysTex=null, paysState=0, paysList=[], paysIdx={};
 var popData=null, popSrc='', popVer=0, popState=0;
 /* Indicateurs d'Our World in Data : data/indicateurs.json, écrit par tools/update_indicators.py. Observés seulement,
    sans projection ni fourchette. Ajouter un indicateur : sa clé dans RAMP, CUTS, XFMT et les textes pInd…, pLeg…, pNote…,
-   un bouton dans index.html, la clé dans le contrôle des préférences. */
+   un bouton dans index.html, la clé dans le contrôle des préférences. La densité suit le même chemin, sans être un
+   indicateur d'Our World in Data : voir areaOf. */
 var xData=null, xState=0;
 function isX(ind){ return ind==='fert'||ind==='life'||ind==='co2'||ind==='urban'; }
 function xOf(ind){ return xData&&xData.indicateurs[ind]||null; }
+/* Densité : la population de data/population.json (projections et fourchettes comprises) divisée par la superficie des
+   terres, que data/indicateurs.json apporte (« superficies ») ; elle attend donc ce fichier, comme les indicateurs. */
+function areaOf(code){ var s=xData&&xData.superficies, a=s?(code==='*'?s.monde:s.pays[code]):null; return typeof a==='number'&&a>0?a:null; }
+function needX(ind){ return isX(ind)||ind==='dens'; }
+function hasInd(ind){ return isX(ind)?!!xOf(ind):ind==='dens'?!!(xData&&xData.superficies):true; }
+function densStr(v){ return nf(v,v<1?2:v<10?1:0); }
 function decOf(v){ var a=Math.abs(v); return Math.abs(a-Math.round(a))<1e-9?0:Math.abs(a*10-Math.round(a*10))<1e-9?1:2; }
 var XFMT={       /* val : valeur seule ; unit : ce qui suit dans une phrase ; tick : étiquette courte */
   fert:{val:function(v){return nf(v,2);}, unit:'pUFert', tick:function(v){return nf(v,decOf(v));}},
@@ -2001,19 +2013,21 @@ var XFMT={       /* val : valeur seule ; unit : ce qui suit dans une phrase ; ti
   co2:{val:function(v){return nf(v,v<10?2:1)+' t';}, unit:'pUCo2', tick:function(v){return nf(v,decOf(v))+' t';}},
   urban:{val:function(v){return nf(v,1)+(li?'%':' %');}, unit:'pUUrban', tick:function(v){return nf(v,decOf(v))+(li?'%':' %');}}
 };
-var LEG={pop:'pLegPop',growth:'pLegGrowth',gdp:'pLegGdp',fert:'pLegFert',life:'pLegLife',co2:'pLegCo2',urban:'pLegUrban'};
-var NOTE={fert:'pNoteFert',life:'pNoteLife',co2:'pNoteCo2',urban:'pNoteUrban'};
+var LEG={pop:'pLegPop',growth:'pLegGrowth',dens:'pLegDens',gdp:'pLegGdp',fert:'pLegFert',life:'pLegLife',co2:'pLegCo2',urban:'pLegUrban'};
+var NOTE={dens:'pNoteDens',fert:'pNoteFert',life:'pNoteLife',co2:'pNoteCo2',urban:'pNoteUrban'};
 var POP_URL='https://raw.githubusercontent.com/fbastin/pib-mondial/main/export/terre.json', POP_LS='terre-population';
 /* Sept classes par indicateur. Population et PIB : une seule teinte, du clair au foncé. Croissance : bleu quand la
    population baisse, gris quand elle est stable, orange quand elle augmente. */
 var RAMP={pop:[[253,233,207],[251,207,154],[248,174,98],[238,138,52],[212,102,26],[168,71,14],[116,48,10]],
           gdp:[[227,238,251],[189,214,243],[143,184,232],[94,150,216],[58,116,192],[35,84,154],[21,58,112]],
           growth:[[44,95,176],[134,174,230],[184,188,198],[246,198,141],[238,154,74],[207,106,28],[143,61,8]],
+          dens:[[254,235,226],[252,197,192],[250,159,181],[247,104,161],[221,52,151],[174,1,126],[122,1,119]],
           fert:[[242,240,247],[218,218,235],[188,189,220],[158,154,200],[128,125,186],[106,81,163],[74,20,134]],
           life:[[237,248,233],[199,233,192],[161,217,155],[116,196,118],[65,171,93],[35,139,69],[0,90,50]],
           co2:[[254,229,217],[252,187,161],[252,146,114],[251,106,74],[239,59,44],[203,24,29],[153,0,13]],
           urban:[[229,245,241],[191,230,220],[143,211,196],[91,188,171],[47,158,143],[21,122,110],[11,84,76]]};
 var CUTS={pop:[1e3,5e3,2e4,5e4,1e5,5e5], gdp:[2e3,5e3,1e4,2e4,4e4,8e4], growth:[-1,-0.25,0.25,1,2,3],      /* population en milliers */
+          dens:[10,25,50,100,200,500],
           fert:[1.5,2.1,3,4,5,6], life:[45,55,65,70,75,80], co2:[0.2,1,2,5,10,15], urban:[20,35,50,60,70,80]};
 function classOf(ind,v){ var c=CUTS[ind], k=0; while(k<c.length&&v>=c[k]) k++; return k; }
 function popMeta(){ return isX(pop.ind)&&xOf(pop.ind)||(pop.ind==='gdp'?popData.pib:popData.population); }
@@ -2025,6 +2039,7 @@ function valAt(code,ind,y){        /* valeur d'un pays ('*' : le monde) pour une
   if(ind==='gdp'){ a=f.pib; i=y-popData.pib.debut; return a&&i>=0&&a[i]!=null?a[i]:null; }
   a=f.pop; i=y-popData.population.debut; if(!a||i<0||a[i]==null) return null;
   if(ind==='pop') return a[i];
+  if(ind==='dens'){ f=areaOf(code); return f?a[i]*1000/f:null; }
   if(i===0) i=1;
   return a[i]!=null&&a[i-1]?(a[i]/a[i-1]-1)*100:null;
 }
@@ -2032,7 +2047,8 @@ function bandAt(code,ind,y){       /* fourchette à 80 % [bas, haut], ou null */
   var f=popData.pays[code]; if(!f||ind==='growth'||isX(ind)) return null;
   var m=ind==='gdp'?popData.pib:popData.population, lo=ind==='gdp'?f.pib_bas:f.pop_bas, hi=ind==='gdp'?f.pib_haut:f.pop_haut;
   if(!lo||!hi||m.fourchette_des==null) return null;
-  var i=y-m.fourchette_des; return i>=0&&lo[i]!=null&&hi[i]!=null&&hi[i]>lo[i]?[lo[i],hi[i]]:null;
+  var i=y-m.fourchette_des, s=ind==='dens'?areaOf(code)/1000:1;       /* densité : milliers d'habitants par km² ramenés aux habitants */
+  return i>=0&&s&&lo[i]!=null&&hi[i]!=null&&hi[i]>lo[i]?[lo[i]/s,hi[i]/s]:null;
 }
 function paysAt(lat,lon){          /* rang du pays en ce point, ou -1 */
   if(!paysPx) return -1;
@@ -2048,12 +2064,14 @@ function popStr(k){                /* population, donnée en milliers */
 function valStr(ind,v,bare){
   if(isX(ind)){ var F=XFMT[ind]; return F.val(v)+(bare||!F.unit?'':' '+t(F.unit)); }
   if(ind==='pop') return popStr(v)+(bare?'':' '+t(v>=1000?'pInhOf':'pInh'));
+  if(ind==='dens') return densStr(v)+(bare?'':' '+t('pUDens'));
   if(ind==='gdp'){ var r=nf(v>=1000?Math.round(v/100)*100:Math.round(v/10)*10,0); return li?'$'+r:r+' $'; }
   var s=(v<0?'−':'+')+nf(Math.abs(v),2)+(li?'%':' %'); return bare?s:s+' '+t('pPerYear');
 }
 function tickStr(ind,v){           /* étiquette courte : légende et axe */
   if(isX(ind)) return XFMT[ind].tick(v);
   if(v===0&&ind!=='growth') return '0';
+  if(ind==='dens') return densStr(v);
   if(ind==='growth') return (v<0?'−':v>0?'+':'')+nf(Math.abs(v),Math.abs(v)%1?(Math.abs(v*10)%1?2:1):0)+(li?'%':' %');
   if(ind==='gdp') return v>=1000?nf(v/1000,(v/1000)%1?1:0)+' '+t('pK'):nf(v,0);
   if(v>=1e6) return nf(v/1e6,(v/1e6)%1?1:0)+' '+t('pMd');
@@ -2099,6 +2117,12 @@ function okX(d){             /* forme de data/indicateurs.json ; un indicateur m
   if(!d||d.format!==1||!d.indicateurs||typeof d.indicateurs!=='object') return false;
   function serie(a,n){ if(!Array.isArray(a)||a.length!==n) return false; for(var i=0;i<n;i++) if(a[i]!==null&&!(typeof a[i]==='number'&&isFinite(a[i]))) return false; return true; }
   var any=false;
+  var a=d.superficies, ka;
+  if(a){       /* superficies : des nombres positifs, sinon la densité reste inactive */
+    var bon=!!a.pays&&typeof a.pays==='object'&&typeof a.monde==='number'&&a.monde>0;
+    for(ka in a.pays) if(bon&&!(typeof a.pays[ka]==='number'&&a.pays[ka]>0)) bon=false;
+    if(bon) any=true; else delete d.superficies;
+  }
   for(var k in d.indicateurs){
     var f=d.indicateurs[k], ok=isX(k)&&!!f&&typeof f.debut==='number'&&typeof f.fin==='number'&&f.fin>f.debut&&f.fin-f.debut<1000&&!!f.pays&&typeof f.pays==='object', n, c;
     if(ok){ n=f.fin-f.debut+1; ok=serie(f.monde,n); for(c in f.pays) if(ok&&!serie(f.pays[c],n)) ok=false; }
@@ -2112,7 +2136,7 @@ function loadX(){
   fetch('data/indicateurs.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     if(!okX(d)) throw 0;
     xData=d; xState=2; pal.key='';
-    if(pop.on){ if(pop.want&&xOf(pop.want)){ setInd(pop.want); } pop.want=''; renderP(); hud={}; dirty=true; }
+    if(pop.on){ if(pop.want&&hasInd(pop.want)){ setInd(pop.want); } pop.want=''; renderP(); hud={}; dirty=true; }
   }).catch(function(){ xState=3; pop.want=''; if(pop.on) renderP(); });
 }
 function loadPays(){
@@ -2205,7 +2229,7 @@ function chartYear(ev){            /* année sous le pointeur */
 })();
 function renderP(){
   document.querySelectorAll('#pInd button').forEach(function(b){
-    var k=b.getAttribute('data-ind'); b.setAttribute('aria-pressed',String(k===pop.ind)); b.disabled=isX(k)&&!xOf(k);
+    var k=b.getAttribute('data-ind'); b.setAttribute('aria-pressed',String(k===pop.ind)); b.disabled=!hasInd(k);
   });
   document.querySelectorAll('#pSteps li').forEach(function(el){
     var on=+el.getAttribute('data-step')===pop.step; el.classList.toggle('on',on);
@@ -2226,14 +2250,16 @@ function renderP(){
   if(!pop.iso) $('pLive').textContent=t(ind==='gdp'?'pPick':'pPickW');
   else{
     v=valAt(pop.iso,ind,y); b=v===null?null:bandAt(pop.iso,ind,y);
-    $('pLive').innerHTML=v===null?tf('pNone',esc(paysName(pop.iso)),y):tf('pVal',esc(paysName(pop.iso)),y,valStr(ind,v),y>m.observe_jusqua?' ('+popKind(y)+')':'')+(b?tf('pBand',valStr(ind,b[0],true),valStr(ind,b[1],true)):'');
+    $('pLive').innerHTML=v===null?tf('pNone',esc(paysName(pop.iso)),y):tf('pVal',esc(paysName(pop.iso)),y,valStr(ind,v),y>m.observe_jusqua?' ('+popKind(y)+')':'')+(b?tf('pBand',valStr(ind,b[0],true),valStr(ind,b[1],true)):'')+
+      (ind==='dens'&&areaOf(pop.iso)?tf('pArea',nf(areaOf(pop.iso),areaOf(pop.iso)%1?2:0)):'');       /* au km² près, sauf Monaco (2,08 km²) */
   }
   chartP();
   if(isX(ind)){ var xi=xOf(ind), xd=new Date(/^\d{4}-\d\d-\d\d$/.test(xi.maj||'')?xi.maj+'T12:00':xi.maj||xData.version);       /* date seule : midi, pour ne pas reculer d'un jour selon le fuseau */ $('pData').textContent=tf('pDataX',xi.source||'Our World in Data',isNaN(xd)?'—':dateLong(xd)); }
-  else $('pData').textContent=tf(popSrc==='remote'?'pDataRemote':'pDataLocal',dateLong(new Date(popData.version)));
+  else $('pData').textContent=tf(popSrc==='remote'?'pDataRemote':'pDataLocal',dateLong(new Date(popData.version)))+
+    (ind==='dens'&&xData&&xData.superficies?tf('pDataArea',xData.superficies.source||'FAO',xData.superficies.annee||'—'):'');
   if(pop.on){ var k=pop.iso?paysIdx[pop.iso]:undefined; pins=k===undefined?[]:[{v:ll2v(paysList[k][3],paysList[k][4]),lat:paysList[k][3],lon:paysList[k][4],n:paysList[k][1+li],color:'#ffffff'}]; }
 }
-function setInd(ind){ if(isX(ind)&&!xOf(ind)) ind='pop'; pop.ind=ind; fixYear(); pal.key=''; }
+function setInd(ind){ if(!hasInd(ind)) ind='pop'; pop.ind=ind; fixYear(); pal.key=''; }
 function popTap(x,y){              /* un clic sur le globe choisit le pays */
   var P=pick(x,y); if(!P||!popData) return;
   var g=v2ll(P), k=paysAt(g.lat,g.lon), code=k>=0?paysList[k][0]:'';
@@ -2278,7 +2304,7 @@ function enterPop(){
   pop.saved={cam:{lat:cam.lat,lon:cam.lon,range:cam.range,heading:cam.heading,tilt:cam.tilt},pin:pin};
   pop.on=true; pop.step=-1; pop.playing=false; pop.acc=0;
   pop.ind=prefs.pop.ind; pop.today=!prefs.pop.year; pop.year=prefs.pop.year; pop.iso=prefs.pop.iso;
-  pop.want=''; if(isX(pop.ind)&&!xOf(pop.ind)){ pop.want=xState===3?'':pop.ind; pop.ind='pop'; }       /* indicateur mémorisé pas encore chargé : on y revient à son arrivée */
+  pop.want=''; if(needX(pop.ind)&&!hasInd(pop.ind)){ pop.want=xState===3?'':pop.ind; pop.ind='pop'; }       /* indicateur mémorisé pas encore chargé : on y revient à son arrivée */
   $('gPanel').hidden=true; $('gLayers').setAttribute('aria-expanded','false');
   stopMotion(); if(measure.on) setMeasure(false); tourMsg=null; showMsg(''); pin=null; sunSt.playing=false;
   setOpt('sun',false); ['grid','equator','circles','axis'].forEach(function(k){setOpt(k,false);}); setOpt('borders',true); setOpt('names',true);
