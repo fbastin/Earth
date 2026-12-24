@@ -739,6 +739,35 @@ class Accessibilite(Base):
         self.assertIn("Cliquez", p.js("gMsg.textContent"))
 
 
+class Integration(Base):
+    """Le globe affiché dans le cadre d'une autre page, et les adresses qui ouvrent un lieu."""
+
+    def ouvrir_adresse(self, requete):
+        p = chrome.page()
+        self.pages.append(p)
+        p.ouvrir(serveur.url + requete)
+        p.attendre(PRET, quoi="globe chargé")
+        return p
+
+    def test_globe_seul(self):
+        p = self.ouvrir_adresse("?embed#globe-fr")
+        visibles = p.js("['.site','.gsearch','.gtour','.ghelp','#gLayers','#gSky'].filter(q=>document.querySelector(q).offsetParent).join(' ')")
+        self.assertEqual(visibles, "", "encore affichés dans le cadre")
+        self.assertEqual(p.js("gstage.offsetHeight-window.innerHeight"), 0)
+        p.js("EarthGlobe.opt.names=false; EarthGlobe.place({lat:48.87,lon:2.33,n:['Paris','Paris'],range:.4}); 1")
+        p.attendre("Math.abs(EarthGlobe.cam.lat-48.87)<.01&&Math.abs(EarthGlobe.cam.range-.4)<.01", quoi="arrivée à Paris")
+        p.js("Site.setLang('en',true); 1")
+        self.assertIsNone(p.js("localStorage.getItem('terre-choix')||localStorage.getItem('saisons-lang')"), "le cadre ne retient aucun réglage")
+
+    def test_adresse_d_un_lieu(self):
+        p = self.ouvrir_adresse("?place=-35.28,149.13&name=Canberra#globe-fr")
+        p.attendre("Math.abs(EarthGlobe.cam.lat+35.28)<.01&&Math.abs(EarthGlobe.cam.lon-149.13)<.01", quoi="arrivée à Canberra")
+
+    def test_adresse_invalide(self):
+        p = self.ouvrir_adresse("?place=abc,999&name=x#globe-fr")
+        self.assertGreater(p.js("EarthGlobe.cam.range"), 2)
+
+
 class EcranEtroit(Base):
     def test_pas_de_defilement_horizontal(self):
         for largeur in (360, 768):

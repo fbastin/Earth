@@ -323,8 +323,20 @@ a.inline{color:inherit;text-underline-offset:3px}
   .datebar output{width:auto;white-space:nowrap}
 }
 @media (max-width:380px){ .datebar output{font-size:1.25rem} }
+
+/* ---------- globe intégré à une autre page (?embed) ---------- */
+.embed,.embed body{height:100%;overflow:hidden;background:var(--space)}
+.embed body{padding:0}
+.embed .page{max-width:none;gap:0}
+.embed .page>:not(#view-globe),.embed #view-globe>:not(#gSlot),.embed .gsearch,.embed .gstatus,.embed .gpanel,
+.embed #gLayers,.embed #gTilt,.embed #gSky,.embed #gMeasure,.embed .gtools .sep{display:none!important}
+.embed .gstage{height:100vh;border-radius:0}
 </style>
 
+<script>
+/* ?embed : le globe seul, pour une autre page qui l'affiche dans un cadre et le pilote (EarthGlobe.place). */
+if(/[?&]embed(&|=|$)/.test(location.search)) document.documentElement.classList.add('embed');
+</script>
 <div class="page" id="page" data-view="globe">
   <nav class="site" aria-label="Sections du site" data-i18n-attr="aria-label:navAria">
     <a class="brand" href="#globe" data-view="globe" data-i18n="brand">La Terre</a>
@@ -955,7 +967,7 @@ var Site=(function(){
   S.setLang=function(l,quiet){
     if(l===S.lang) return;
     S.lang=l; render(); fire(langCbs,l);
-    try{localStorage.setItem(LS,l);}catch(e){}       /* la langue affichée est celle retenue, même atteinte par « Retour » */
+    if(!document.documentElement.classList.contains('embed')) try{localStorage.setItem(LS,l);}catch(e){}       /* la langue affichée est celle retenue, même atteinte par « Retour » */
     if(!quiet) writeHash();
   };
   S.go=function(v,quiet){

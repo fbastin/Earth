@@ -46,6 +46,12 @@ python3 tools/update_indicators.py --out /var/www/example/earth
 
 `deploy.py` never replaces these two data files with an older copy from the repository.
 
+## Opening a place, embedding the globe
+
+`?place=latitude,longitude` opens the globe on a place, with a marker: `?place=48.87,2.33&name=Paris#globe-en`. A third number sets the distance of the camera in Earth radii (0.5 by default), and `name=Londres|London` gives the French and the English name.
+
+`?embed` shows the globe alone, for another page of the same site that displays it in an `<iframe>`. That page drives it through `iframe.contentWindow.EarthGlobe`: `place({lat, lon, n: ['Londres', 'London'], range})` flies to a place and marks it (an empty name leaves the marker anonymous, `null` removes it), `opt.names = false` followed by `redraw()` hides the place names, and `Site.setLang('en', true)` changes the language. An embedded globe neither reads nor stores the visitor's settings.
+
 ## Browser requirements
 
 - The globe uses WebGL 2, or WebGL 1 if that is unavailable.

@@ -10,6 +10,7 @@ var stage=$('gstage'), glc=$('gl'), lbc=$('glabels');
 if(!stage||!Site) return;
 
 var DEG=Math.PI/180, TAU=2*Math.PI, RKM=6371.0088, FOV=30*DEG, TANV=Math.tan(FOV/2);
+var EMBED=document.documentElement.classList.contains('embed');       /* globe intégré à une autre page : ni réglages lus, ni réglages retenus */
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 function clamp(x,a,b){return x<a?a:x>b?b:x}
@@ -295,6 +296,7 @@ var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false
            tz:{step:0,a:{lat:45.5,lon:-73.57,n:['Montréal','Montreal']},b:{lat:48.86,lon:2.35,n:['Paris','Paris']}},
            lesson:{step:0,day:null,speed:3,ecl:true,city:0,place:null,show:{axis:true,equator:true,circles:false,grid:false,borders:true,names:true}}};
 (function(){
+  if(EMBED) return;
   try{
     var d=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(!d) return;
     ['globe','lesson','tz','cont'].forEach(function(g){ if(d[g]) for(var k in prefs[g]) if(d[g][k]!==undefined&&typeof d[g][k]===typeof prefs[g][k]||(prefs[g][k]===null&&d[g][k]!==undefined)) prefs[g][k]=d[g][k]; });
@@ -313,6 +315,7 @@ var prefs={globe:{borders:true,names:true,grid:false,equator:false,circles:false
   }catch(e){}
 })();
 function savePrefs(){
+  if(EMBED) return;
   prefs.globe.mode=modeChosen?mode:''; if(!soft) prefs.globe.ex=opt.ex;
   if(pop.on){ prefs.pop.ind=pop.want||pop.ind; prefs.pop.year=pop.today?0:pop.year; prefs.pop.iso=pop.iso; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} return; }
   if(cont.on){ prefs.cont.step=cont.step; prefs.cont.model=cont.model; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} return; }
@@ -1220,7 +1223,7 @@ function drawOverlay(){
     p=project(pin.v,hOf(pin));
     if(p){
       ctx.save(); ctx.beginPath(); ctx.arc(p[0],p[1],6,0,TAU); ctx.fillStyle='#ffd24a'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#151a2d'; ctx.stroke(); ctx.restore();
-      label(p,pin.n,'600 13px '+FONT,'#ffd24a','left',11,0);
+      if(pin.n) label(p,pin.n,(EMBED?'700 17px ':'600 13px ')+FONT,'#ffd24a','left',11,0);
     }
   }
   pins.forEach(function(q){
@@ -2768,7 +2771,7 @@ function init(){
   }
 
   showKey('loading'); busyMsg=true;
-  resize(); cam.range=homeRange();
+  resize(); cam.range=homeRange(); placeFromUrl();
   buildGraticule();
   fetch('tiles/levels.json').then(function(r){return r.json()}).then(function(m){ if(m&&m.length&&m[0].cols) meta=m; }).catch(function(){}).then(function(){dirty=true;});
   if(M.elev) loadElev();
@@ -2798,7 +2801,23 @@ function frame(now){
   if(soft){ renderSoft(false); refineAt=now+280; } else render();
   drawOverlay(); updateHud();
 }
-window.EarthGlobe={cam:cam,opt:opt,flyTo:flyTo,redraw:function(){dirty=true;},
+/* Montre un lieu : un repère nommé, et la caméra qui y vole. o : {lat, lon, n:[fr, en], range} ; un nom vide laisse le
+   repère anonyme (pour une question) ; null l'enlève. range : distance de la caméra en rayons terrestres (0,5 par défaut). */
+function place(o){
+  if(!o){ pin=null; dirty=true; return; }
+  var n=o.n||['',''], same=pin&&pin.lat===o.lat&&pin.lon===o.lon;
+  pin={v:ll2v(o.lat,o.lon),lat:o.lat,lon:o.lon,n:n[li],src:{n:n,type:1}}; dirty=true;
+  if(!same||o.range!==undefined) flyTo({lat:o.lat,lon:o.lon,range:o.range===undefined?0.5:o.range});
+}
+/* ?place=48.87,2.33&name=Paris (ou name=Londres|London) : la page s'ouvre sur ce lieu. */
+function placeFromUrl(){
+  var q=new URLSearchParams(location.search), a=(q.get('place')||'').split(',').map(Number);
+  if(a.length<2||!isFinite(a[0])||!isFinite(a[1])||Math.abs(a[0])>90||Math.abs(a[1])>180) return;
+  var n=(q.get('name')||'').slice(0,120).split('|');
+  place({lat:a[0],lon:a[1],n:[n[0],n[1]||n[0]],range:a[2]>0?a[2]:0.5});
+}
+window.EarthGlobe={cam:cam,opt:opt,flyTo:flyTo,place:place,redraw:function(){dirty=true;},
+  pixel:function(lat,lon){return project(ll2v(lat,lon),0);},
   continent:function(lat,lon){return contAt(lat,lon);},
   sky:function(){return {on:sky.on,old:sky.old,state:sky.state,sel:sky.sel?sky.sel.a:null};},
   skyPixel:function(a){var o=sky.by[a]; return o?project(skyV(o.ra,o.dec),0):null;},
